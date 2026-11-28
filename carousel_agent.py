@@ -54,12 +54,12 @@ OBJETIVOS = {
             "Lo que lo hace especial: dos ingredientes o el gesto del barman",
             "El ritual: cómo se sirve, el detalle final",
             "El momento: el brindis, la mesa, el deseo",
-            "Cierre con precio y reserva",
+            "Cierre con el precio real y una invitación a venir",
         ],
         "tono": ("sensorial y directo. Habla de sabor, textura, temperatura y deseo. "
-                 "PUEDES mencionar el precio real y empujar a la reserva."),
-        "cta": "«Te esperamos esta noche» o «Reserva en el enlace de la bio»",
-        "caption_regla": "3 líneas: deseo + dato real (precio u horario) + llamada a la acción",
+                 "PUEDES mencionar el precio real de la carta."),
+        "cta": "«Te esperamos esta noche» o «Todo en el enlace de la bio»",
+        "caption_regla": "3 líneas: deseo + dato real (precio) + llamada a la acción",
         "imagenes": ("primeros planos del cóctel, condensación en el vaso, hielo, garnish, "
                      "manos del barman sirviendo"),
         "prohibido": "nada de juegos ni preguntas al público; aquí se vende",
@@ -102,18 +102,18 @@ OBJETIVOS = {
     "anunciar": {
         "slides": 4,
         "estructura": [
-            "Qué pasa, con un titular corto y seco",
-            "Cuándo: día y hora",
-            "Qué te vas a encontrar",
-            "Cómo venir o reservar",
+            "Qué anunciamos, con el nombre claro y corto",
+            "Qué lo hace especial: dos ingredientes o el gesto del barman",
+            "Dónde encontrarlo: en nuestra barra",
+            "Cierre invitando a venir, sin reservas ni teléfonos",
         ],
-        "tono": ("informativo y urgente, sin adornos. Frases muy cortas. "
-                 "Puedes dar fecha, hora y precio si lo hay."),
-        "cta": "«Apúntate antes del viernes» o «Reserva tu sitio»",
-        "caption_regla": "dos líneas: qué y cuándo. Claro, sin poesía",
-        "imagenes": ("el local antes de abrir, mesas preparadas, barra vacía con las lámparas "
-                     "encendidas, sensación de espera"),
-        "prohibido": "historias largas, misterio vacío",
+        "tono": ("informativo y directo, sin adornos. Frases muy cortas. "
+                 "Puedes dar el precio real, pero NUNCA fechas, horas ni teléfonos."),
+        "cta": "«Pásate a probarlo» o «Te esperamos en la barra»",
+        "caption_regla": "dos líneas: qué anunciamos y una invitación corta",
+        "imagenes": ("el cóctel protagonista sobre la barra, y un detalle cercano "
+                     "de la barra o de una mesa"),
+        "prohibido": "historias largas, teléfonos, reservas, fechas inventadas",
     },
     "fidelizar": {
         "slides": 5,
@@ -138,16 +138,16 @@ HASHTAGS_BASE = ["#clandestino1920", "#salamanca", "#callezamora66"]
 
 # Cómo debe ser la foto según el objetivo (se añade al prompt de cada slide)
 IMAGEN_DETALLE = {
-    "vender": ("Make it mouth-watering: condensation on the glass, big clear ice, garnish in focus, "
-               "warm rim light on the liquid, close and appetising."),
-    "educar": ("Show the craft: raw ingredients on the counter, old bottles, bar tools, "
-               "hands working, macro detail of texture."),
-    "entretener": ("Mood and atmosphere only: silhouettes, red neon reflections, empty tables, "
-                   "a curious detail half hidden in the shadows. No hero product shot."),
-    "anunciar": ("The venue before service: tables set, pendant lamps on, bar ready and empty. "
-                 "Wide, quiet, expectant."),
-    "fidelizar": ("Intimate corner: the bar seen from behind, a freshly served glass waiting, "
-                  "details only regulars would notice."),
+    "vender": ("Close-up of the cocktail on the bar counter, condensation, ice and garnish, "
+               "warm rim light. Nothing else in frame."),
+    "educar": ("Close detail of the ingredients and bar tools on the counter, or the glass "
+               "being built. Macro, shallow focus, no wide shots."),
+    "entretener": ("The glass resting on the wooden counter in low amber light, red neon "
+                   "reflections in the background bokeh. Tight framing."),
+    "anunciar": ("The cocktail served on the bar counter, simple and clear, medium close-up. "
+                 "No wide room shots, no furniture, no signs."),
+    "fidelizar": ("The glass waiting on the bar, seen from a customer's seat, warm and close. "
+                  "Simple detail, no wide shots."),
 }
 
 SLIDES_TEMPLATE = """CONTEXTO DEL BAR (usa SOLO esto):
@@ -175,16 +175,27 @@ PIE DE FOTO: {caption_regla}.
   El programa añade la raya separadora y los hashtags por su cuenta.
 - Exactamente 3 hashtags: {hashtags}
 
-IMÁGENES: todos los planos deben ser coherentes con este objetivo: {imagenes}.
+DATOS REALES: usa solo el nombre, el precio, los ingredientes, los alérgenos y la
+descripción de la ficha de arriba. Si hace falta decir dónde está el bar, su dirección es
+«Calle Zamora 66, Salamanca».
+PROHIBIDO INVENTAR: teléfonos, correos, webs, horarios, fechas, nombres de eventos,
+precios distintos al de la ficha, promociones, aforo o «últimas plazas».
+El Clandestino 1920 es un BAR, no un restaurante: NO se reserva. No escribas nunca
+«reserva», «reservar» ni «reserva tu sitio». Invita a venir: «pásate», «te esperamos».
+
+IMÁGENES: {imagenes}.
+Fotos sencillas y cercanas: el cóctel, la barra, una mesa, una lámpara, los posavasos.
+PROHIBIDO en la foto: planos generales del local, muebles inventados, carteles, letras,
+teléfonos, menús, logos, gente mirando a cámara. Si algo no sale en las fotos de
+referencia, no existe. Nada de barcos, mares, mapas ni metáforas literales. Sin texto.
 Cada plano DISTINTO del anterior (no repitas el mismo encuadre).
-PROHIBIDO: {prohibido}. Nada de barcos, mares, mapas ni metáforas literales.
-Sin texto en la imagen.
+PROHIBIDO además: {prohibido}.
 
 Devuelve SOLO este JSON:
 {{
   "slides": [
     {{"titulo": "máximo 5 palabras, sin punto final",
-      "texto": "máximo 18 palabras, una o dos frases",
+      "texto": "máximo 18 palabras, una o dos frases; NO repitas el título",
       "prompt_imagen": "plano en español: qué se ve, ángulo, luz y detalle protagonista"}}
   ],
   "caption_es": "pie de foto en español según la regla de arriba",
@@ -276,6 +287,63 @@ def _llm_json(system: str, prompt: str, max_tokens: int = 2000) -> dict:
     raise RuntimeError(mensaje_red(ultimo, "el modelo de texto (Groq)"))
 
 
+_RE_TELEFONO = re.compile(r"\+?\d[\d\s.\-]{7,}\d")
+_RE_RESERVA = re.compile(r"\breserv", re.I)
+_RE_PRECIO = re.compile(r"(\d+(?:[.,]\d{1,2})?)\s*(?:€|eur)", re.I)
+_RE_HORA = re.compile(r"\b\d{1,2}(?:[:.]\d{2})?\s*(?:h\b|hs\b|am\b|pm\b|horas?\b)", re.I)
+_RE_FECHA = re.compile(r"\b(lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo)\b", re.I)
+
+_FRASES_RESERVA = [
+    (r"\breservar?\s+(?:tu|una|la)\s+(?:sitio|mesa|plaza)\b", "te esperamos"),
+    (r"\breservar?\s+(?:online|por\s+tel[eé]fono|ya|ahora)\b", "ven cuando quieras"),
+    (r"\breservas?\b", "visita"),
+    (r"\breservado\b", "listo"),
+]
+
+
+def _revisar_datos(data: dict, precio) -> list[str]:
+    """Busca datos que el modelo se ha inventado (teléfonos, reservas, fechas, precios)."""
+    textos = [("slide", f"{s.get('titulo', '')} {s.get('texto', '')}")
+              for s in (data.get("slides") or [])]
+    textos.append(("pie de foto", f"{data.get('caption_es', '')} {data.get('caption_en', '')}"))
+
+    fallos = []
+    for donde, t in textos:
+        if _RE_RESERVA.search(t):
+            fallos.append(f"en el {donde} se habla de reservar; es un bar y no se reserva")
+        if _RE_TELEFONO.search(t):
+            fallos.append(f"en el {donde} aparece un teléfono inventado")
+        if _RE_HORA.search(t) or _RE_FECHA.search(t):
+            fallos.append(f"en el {donde} hay una fecha u hora que no está en los datos")
+        m = _RE_PRECIO.search(t)
+        if m and precio:
+            try:
+                if abs(float(m.group(1).replace(",", ".")) - float(precio)) > 0.01:
+                    fallos.append(f"en el {donde} el precio no es el de la carta ({precio}€)")
+            except ValueError:
+                pass
+    return list(dict.fromkeys(fallos))[:6]
+
+
+def _sanear_datos(data: dict) -> dict:
+    """Última barrera: quita teléfonos y cambia «reserva» por una invitación."""
+    def limpia(t: str) -> str:
+        t = _RE_TELEFONO.sub("", t or "")
+        for pat, rep in _FRASES_RESERVA:
+            t = re.sub(pat, rep, t, flags=re.I)
+        t = re.sub(r"\b(llama(?:mos)?(?:\s+al)?|tel[eé]fono)\s*[.,;:]?\s*$", "", t, flags=re.I)
+        return re.sub(r"\s{2,}", " ", t).strip(" ,.;:-")
+
+    for s in data.get("slides") or []:
+        for campo in ("titulo", "texto"):
+            if s.get(campo):
+                s[campo] = limpia(s[campo])
+    for campo in ("caption_es", "caption_en"):
+        if data.get(campo):
+            data[campo] = limpia(data[campo])
+    return data
+
+
 def build_carousel(tema: str, objetivo: str = "vender", n_slides: int = 5,
                    progress=None) -> dict:
     """Devuelve la estructura del carrusel (slides + pie de foto bilingüe)."""
@@ -319,18 +387,30 @@ def build_carousel(tema: str, objetivo: str = "vender", n_slides: int = 5,
 
     log(f"Escribiendo el carrusel de «{item['nombre']}» para {objetivo}…", "writing")
 
-    completion = _llm_json(
-        (
-            "Eres el Community Manager de Clandestino 1920, speakeasy de Salamanca "
-            "inspirado en la Ley Seca. Escribes en español de España, con voz corta, "
-            "seca y misteriosa, y publicas siempre en español y en inglés. "
-            "Respondes siempre JSON válido."
-        ),
-        prompt,
-        max_tokens=2400,
+    sistema = (
+        "Eres el Community Manager de Clandestino 1920, speakeasy de Salamanca "
+        "inspirado en la Ley Seca. Escribes en español de España, con voz corta, "
+        "seca y misteriosa, y publicas siempre en español y en inglés. "
+        "Nunca inventas datos: si un dato no está en el contexto, no se escribe. "
+        "Respondes siempre JSON válido."
     )
 
-    data = completion
+    data = _llm_json(sistema, prompt, max_tokens=2400)
+
+    fallos = _revisar_datos(data, item.get("precio"))
+    if fallos:
+        log(f"Se han colado {len(fallos)} dato(s) inventado(s); reescribiendo…", "writing")
+        correccion = (
+            prompt
+            + "\n\nCORRIGE ESTOS ERRORES Y DEVUELVE EL JSON COMPLETO OTRA VEZ:\n"
+            + "\n".join(f"- {f}" for f in fallos)
+            + "\nNo inventes ningún dato: ni teléfonos, ni fechas, ni horas, ni precios, "
+              "ni reservas. El bar no reserva."
+        )
+        data = _llm_json(sistema, correccion, max_tokens=2400)
+        if _revisar_datos(data, item.get("precio")):
+            data = _sanear_datos(data)
+
     slides = data.get("slides") or []
     if not slides:
         raise RuntimeError("El LLM no devolvió slides")

@@ -47,8 +47,13 @@ STYLE = (
     "a faint red neon glow far in the out-of-focus background. "
     "Fine film grain, deep but not crushed blacks, warm amber highlights. "
     "Shot on 35mm at f/1.8, camera at counter height, off-centre composition, shallow focus. "
+    "SIMPLE, TIGHT FRAMING: only the cocktail, the counter surface, a brass detail, a pendant "
+    "lamp, a coaster, some bottles or the edge of one small round wooden table. "
+    "Do NOT invent furniture, layout, rooms, chairs, tablecloths or restaurant tables: the only "
+    "furniture allowed is what appears in the reference photos. No wide views of the room, "
+    "no signage, no lettering, no menus, no price tags, no telephone numbers, no logos. "
     "No daylight, no white background, no studio lighting, no flash, no text, no watermark, "
-    "no visible faces looking at camera."
+    "no people, no visible faces."
 )
 
 # Referencias por defecto: la barra con las lámparas y la sala con las mesas.

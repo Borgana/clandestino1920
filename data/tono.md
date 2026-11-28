@@ -30,6 +30,26 @@ English version, one or two lines. 🥃
   y como mucho uno específico del cóctel o del evento.
 - Nunca listas de 10 hashtags: la cuenta real usa tres.
 
+## Lo que el bar NO es (importante)
+
+- **Es un bar, no un restaurante.** No se reserva mesa ni sitio. Nunca escribir
+  «reserva», «reservar», «reserva tu sitio» ni similares. Se invita a venir:
+  «pásate», «te esperamos», «ven a buscarlo».
+- Es un **speakeasy pequeño** de Calle Zamora 66, Salamanca. Nada de grandes salones,
+  ni mesas de mantel, ni cartas de restaurante.
+
+## Datos que nunca se inventan
+
+Solo se usan los datos de la ficha de la carta (nombre, precio, ingredientes, alérgenos,
+descripción) y la dirección. **Prohibido inventar**:
+
+- teléfonos, correos o webs
+- horarios y fechas (ni «lunes a las 20h» ni «este viernes»)
+- precios distintos al de la carta
+- nombres de eventos, promociones, aforo o «últimas plazas»
+
+Si no hay dato, se escribe sin dato. Mejor corto y verdadero que adornado e inventado.
+
 ## Longitud
 
 - Post o carrusel: 2–4 líneas por idioma como máximo.
