@@ -24,6 +24,17 @@
     "caption": "En Clandestino 1920 cada sorbo es un susurro del pasado, un secreto guardado entre sombras y destellos de luz.\n\nEl Al Capone Sour ha llegado, un homenaje a la audacia de la ley seca. Sus ingredientes se mezclan en un ritual de sabor que desafía lo convencional.\n\nTe invitamos a descubrirlo en nuestra barra, donde el misterio se sirve en cada copa. No te quedes con la curiosidad, ven y sé parte del secreto.\n\n#clandestino1920 #alcaponesour #speakeasy #leyseca #salamanca"
   },
   {
+    "slug": "bloody_mary_20261121-120523",
+    "tema": "Bloody Mary",
+    "fecha": "20261121-120523",
+    "slides": [
+      "img/carruseles/bloody_mary_20261121-120523/slide_01.jpg",
+      "img/carruseles/bloody_mary_20261121-120523/slide_02.jpg",
+      "img/carruseles/bloody_mary_20261121-120523/slide_03.jpg"
+    ],
+    "caption": "En Clandestino 1920, los guardianes guardan el secreto del Bloody Mary. Cada sorbo es un ritual de misterio y elegancia. Ven y descubre el secreto que aguarda en tu copa.\n\n#clandestino1920 #bloodymary #soberlife #speakeasy #salamanca"
+  },
+  {
     "slug": "cafe_solo_20261117-195032",
     "tema": "Café solo",
     "fecha": "20261117-195032",
@@ -44,6 +55,18 @@
       "img/carruseles/caipirinha_20261118-184155/slide_03.jpg"
     ],
     "caption": "En Clandestino 1920, la Caipirinha es el guardián del sabor brasileño.\nCada sorbo revela la historia de São Paulo, un secreto que sólo nosotros conocemos.\nVen y descubre el ritual en nuestro speakeasy, donde la noche se vuelve un trago.\n\n#clandestino1920 #caipirinha #speakeasy #salamanca"
+  },
+  {
+    "slug": "caipirinha_20261121-203946",
+    "tema": "Caipirinha",
+    "fecha": "20261121-203946",
+    "slides": [
+      "img/carruseles/caipirinha_20261121-203946/slide_01.jpg",
+      "img/carruseles/caipirinha_20261121-203946/slide_02.jpg",
+      "img/carruseles/caipirinha_20261121-203946/slide_03.jpg",
+      "img/carruseles/caipirinha_20261121-203946/slide_04.jpg"
+    ],
+    "caption": "En el corazón de Salamanca, donde el silencio guarda secretos, nuestro ritual de la Caipirinha espera.\n\nCada sorbo es un pasaje al pasado, un eco de la Ley Seca que resuena en cada copa. Vuestra presencia será el latido que mantenga vivo el secreto. Visítanos y sé parte del ritual.\n\n#clandestino1920 #caipirinha #saborbrasileño #saborealo #salamanca #speakeasy"
   },
   {
     "slug": "capuchino_20261118-163955",
@@ -94,6 +117,17 @@
     "caption": "En Clandestino 1920 cada sorbo es un susurro del pasado.\nEl Espresso Martini te invita a una noche donde la vigilia y el sueño se funden en un solo trago.\nVen a descubrir el secreto que mantiene viva la ley seca en Salamanca.\n\n#clandestino1920 #espressoMartini #SalamancaNights #LeySeca #Cocteles #salamanca #speakeasy"
   },
   {
+    "slug": "estrella_galicia_20261121-120703",
+    "tema": "Estrella Galicia",
+    "fecha": "20261121-120703",
+    "slides": [
+      "img/carruseles/estrella_galicia_20261121-120703/slide_01.jpg",
+      "img/carruseles/estrella_galicia_20261121-120703/slide_02.jpg",
+      "img/carruseles/estrella_galicia_20261121-120703/slide_03.jpg"
+    ],
+    "caption": "En el corazón de Salamanca, guardamos un ritual que trasciende el tiempo.\n\nEsta noche, la Estrella Galicia se convierte en nuestro secreto más sabroso. ¿Os atreves a probarla?\n\nNosotros os invitamos a sumergiros en la experiencia, a brindar con nosotros.\n\n#clandestino1920 #speakeasy #estrellagalicia #salud #salamanca"
+  },
+  {
     "slug": "margarita_20261121-115330",
     "tema": "Margarita",
     "fecha": "20261121-115330",
@@ -103,6 +137,29 @@
       "img/carruseles/margarita_20261121-115330/slide_03.jpg"
     ],
     "caption": "En Clandestino 1920 guardamos un ritual que trasciende el tiempo. Cada Margarita es un puente entre la leyenda y el presente.\n\nLa combinación de tequila, triple sec y jugo de lima, salpimentada con un toque de misterio, despierta los sentidos y te invita a un viaje clandestino.\n\nNosotros te invitamos a que tomes parte de este secreto. Ven y descubre el sabor que solo nosotros conocemos.\n\n#clandestino1920 #margarita #speakeasy #saboresocultos #salamanca"
+  },
+  {
+    "slug": "margarita_20261128-105523",
+    "tema": "Margarita",
+    "fecha": "20261128-105523",
+    "slides": [
+      "img/carruseles/margarita_20261128-105523/slide_01.jpg",
+      "img/carruseles/margarita_20261128-105523/slide_02.jpg",
+      "img/carruseles/margarita_20261128-105523/slide_03.jpg",
+      "img/carruseles/margarita_20261128-105523/slide_04.jpg"
+    ],
+    "caption": "Siente el frescor del México en cada sorbo.\n7,5 €.\nTe esperamos esta noche.\n\n───────────────────\n\nFeel the Mexican freshness in every sip.\n€7.5.\nWe await you tonight.\n\n#clandestino1920 #salamanca #callezamora66"
+  },
+  {
+    "slug": "negroni_20261121-204133",
+    "tema": "Negroni",
+    "fecha": "20261121-204133",
+    "slides": [
+      "img/carruseles/negroni_20261121-204133/slide_01.jpg",
+      "img/carruseles/negroni_20261121-204133/slide_02.jpg",
+      "img/carruseles/negroni_20261121-204133/slide_03.jpg"
+    ],
+    "caption": "En Clandestino 1920, cada sorbo es un ritual guardado entre sombras. El Negroni, nacido en Florencia, nos invita a revivir un secreto de la Ley Seca.\n\nVen a descubrir cómo la ginebra, el vermut rojo y el Campari se entrelazan bajo la luz tenue de nuestra barra. Cada ingrediente es una pista del pasado que solo nosotros conocemos.\n\n¿Listos para sumergiros en el misterio? Os esperamos en el corazón de Salamanca, donde el Negroni os espera, sin palabras, con el aroma del pasado.\n\n#clandestino1920 #negroni #speakeasy #leyseca #salamanca"
   },
   {
     "slug": "old_fashioned_20261118-103304",
