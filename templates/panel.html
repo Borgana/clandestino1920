@@ -138,6 +138,7 @@
   .seg button:hover{border-color:#4A3B27; color:var(--cream)}
   .seg button.on{border-color:var(--gold); color:#1A1208;
     background:linear-gradient(180deg,var(--gold-soft),var(--gold)); font-weight:bold}
+  .objhint{font-size:11px; color:var(--muted); font-style:italic; margin-top:9px; line-height:1.4}
 
   button.go{position:relative; width:100%; margin-top:26px; padding:16px; border-radius:11px;
     border:1px solid #E0BE86; cursor:pointer; font-family:inherit; font-size:14.5px;
@@ -407,7 +408,9 @@
           <button data-v="educar">Educar</button>
           <button data-v="entretener">Entretener</button>
           <button data-v="anunciar">Anunciar</button>
+          <button data-v="fidelizar">Fidelizar</button>
         </div>
+        <div class="objhint" id="hint-obj">Producto, precio y reserva. Fotos apetitosas.</div>
       </div>
 
       <div class="field">
@@ -591,9 +594,26 @@ document.querySelector('.tab').classList.add('on');
 $('buscar').oninput = pintar;
 
 /* segmentos */
+const SLIDES_POR_OBJETIVO = { vender: 5, educar: 6, entretener: 5, anunciar: 4, fidelizar: 5 };
+const HINTS = {
+  vender: 'Producto, precio y reserva. Fotos apetitosas y primeros planos.',
+  educar: 'Historia y técnica paso a paso. Sin precio.',
+  entretener: 'Juego, opciones y ambiente. Sin precio.',
+  anunciar: 'Evento con fecha y hora. Corto y claro.',
+  fidelizar: 'Para los de siempre. Cercano y sin vender.'
+};
+
 $('seg-obj').querySelectorAll('button').forEach(b => b.onclick = () => {
   $('seg-obj').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
   OBJ = b.dataset.v;
+  // cada objetivo sugiere su número de slides
+  const sugerido = SLIDES_POR_OBJETIVO[OBJ];
+  if (sugerido) {
+    NUM = sugerido;
+    $('seg-num').querySelectorAll('button').forEach(x =>
+      x.classList.toggle('on', +x.dataset.v === sugerido));
+  }
+  $('hint-obj').textContent = HINTS[OBJ] || '';
 });
 $('seg-num').querySelectorAll('button').forEach(b => b.onclick = () => {
   $('seg-num').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));

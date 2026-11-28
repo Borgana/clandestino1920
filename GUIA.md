@@ -136,8 +136,47 @@ propio proyecto, así no depende de nada instalado en el sistema). Si algún dí
 
 **Cómo se genera cada imagen:** con la API de imágenes de Google (modelo
 `gemini-2.5-flash-image`, el "nano banana"), usando la clave `GEMINI_API_KEY` que ya
-está puesta en el `.env`. Todos los planos comparten el mismo estilo (luz ámbar, madera,
-granos de película) para que parezcan del mismo local.
+está puesta en el `.env`.
+
+### Fotos de referencia del local
+
+Las capturas de la cuenta de Instagram que están en `data/` se convierten en fotos
+limpias (sin la interfaz) y se usan **como referencia real** en cada generación:
+
+```powershell
+.\.venv\Scripts\python.exe preparar_referencias.py
+```
+
+- Recorta la zona de la foto de cada captura y las guarda en `assets/referencias/`.
+- `image_client.py` manda dos de esas fotos junto al prompt, así que la IA copia
+  **la luz ámbar, la madera de la barra, el latón y el neón rojo** del local de verdad,
+  no un speakeasy genérico.
+- Si añades capturas nuevas a `data/`, vuelve a ejecutarlo.
+
+El estilo está descrito también en `data/estilo_visual.md`, que entra en la base de
+conocimiento junto con la carta.
+
+### Los cinco objetivos (y por qué ahora sí se notan)
+
+Cada objetivo tiene su propia estructura de slides, su tono, su llamada a la acción y
+su tipo de foto. Están definidos en `carousel_agent.py` (`OBJETIVOS`):
+
+| Objetivo | Slides | Qué hace | Precio | CTA |
+|---|---|---|---|---|
+| **vender** | 5 | producto → ingredientes → ritual → momento → reserva | **sí** | «Reserva en la bio» |
+| **educar** | 6 | curiosidad → origen → ingrediente a ingrediente → técnica → resultado | no | «Guárdalo para tu próxima visita» |
+| **entretener** | 5 | juego «elige tu veneno» → opción A → opción B → giro → comentarios | no | «¿Con cuál te quedas?» |
+| **anunciar** | 4 | qué → cuándo → qué te encuentras → cómo venir | si hay evento | «Apúntate antes del viernes» |
+| **fidelizar** | 5 | guiño a los de siempre → lo nuevo → detalle de habituales → gracias → vuelve | no | «Pídemelo por su nombre» |
+
+Hasta las fotos cambian: vender pide primeros planos apetitosos; entretener pide
+ambiente y sombras; anunciar pide el local vacío antes de abrir.
+
+### El pie de foto es bilingüe
+
+Como en la cuenta real: español, una raya, inglés y **solo tres hashtags**
+(`#clandestino1920 #salamanca #callezamora66`). Lo monta el programa; el modelo solo
+escribe cada idioma por separado.
 
 ---
 

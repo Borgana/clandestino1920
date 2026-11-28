@@ -41,31 +41,155 @@ F_TITLE = FONT_DIR / "georgiab.ttf"   # Georgia Bold
 F_BODY = FONT_DIR / "georgia.ttf"     # Georgia
 F_ITALIC = FONT_DIR / "georgiai.ttf"
 
-SLIDES_TEMPLATE = """CONTEXTO DE LA CARTA Y DEL BAR (usa SOLO esto):
+# ─── OBJETIVOS: cada uno con su estructura, su tono y sus imágenes ───────
+# Esto es lo que hace que un carrusel "para vender" no se parezca a uno
+# "para entretener": cambia la estructura de los slides, lo que se puede decir
+# (precio sí / precio no), el tipo de llamada a la acción y el tipo de foto.
+
+OBJETIVOS = {
+    "vender": {
+        "slides": 5,
+        "estructura": [
+            "Producto protagonista: el cóctel en primer plano, apetitoso",
+            "Lo que lo hace especial: dos ingredientes o el gesto del barman",
+            "El ritual: cómo se sirve, el detalle final",
+            "El momento: el brindis, la mesa, el deseo",
+            "Cierre con precio y reserva",
+        ],
+        "tono": ("sensorial y directo. Habla de sabor, textura, temperatura y deseo. "
+                 "PUEDES mencionar el precio real y empujar a la reserva."),
+        "cta": "«Te esperamos esta noche» o «Reserva en el enlace de la bio»",
+        "caption_regla": "3 líneas: deseo + dato real (precio u horario) + llamada a la acción",
+        "imagenes": ("primeros planos del cóctel, condensación en el vaso, hielo, garnish, "
+                     "manos del barman sirviendo"),
+        "prohibido": "nada de juegos ni preguntas al público; aquí se vende",
+    },
+    "educar": {
+        "slides": 6,
+        "estructura": [
+            "Gancho de curiosidad: un dato que casi nadie sabe",
+            "El origen real (de la carta o del lore del bar)",
+            "Ingrediente 1 y por qué está ahí",
+            "Ingrediente 2 y por qué está ahí",
+            "La técnica: cómo se hace bien",
+            "El resultado y una invitación suave a probarlo",
+        ],
+        "tono": ("didáctico y cercano, de profesor que sabe mucho y no presume. "
+                 "NO menciones precios NI llames a reservar."),
+        "cta": "«Guárdalo para tu próxima visita» o «Ahora ya sabes qué pedir»",
+        "caption_regla": "2-3 líneas con UN dato que no se sepa; sin vender",
+        "imagenes": ("macro de ingredientes sueltos, botellas históricas, utensilios, "
+                     "manos trabajando la técnica"),
+        "prohibido": "precio, reserva, urgencia",
+    },
+    "entretener": {
+        "slides": 5,
+        "estructura": [
+            "Juego: una pregunta o «elige tu veneno» con dos opciones",
+            "Opción A con carácter propio",
+            "Opción B con carácter propio",
+            "El giro o la respuesta inesperada",
+            "Cierre social: que comenten o etiqueten a alguien",
+        ],
+        "tono": ("juguetón y con humor seco, siempre con misterio. "
+                 "NO menciones precios NI vendas nada."),
+        "cta": "«¿Con cuál te quedas? Dímelo en comentarios» o «Etiqueta a quien se lo tomaría»",
+        "caption_regla": "una sola pregunta que invite a responder",
+        "imagenes": ("atmósfera y ambiente: sombras, neón rojo, mesas vacías, siluetas, "
+                     "detalles curiosos del local"),
+        "prohibido": "precio, reserva, tono publicitario",
+    },
+    "anunciar": {
+        "slides": 4,
+        "estructura": [
+            "Qué pasa, con un titular corto y seco",
+            "Cuándo: día y hora",
+            "Qué te vas a encontrar",
+            "Cómo venir o reservar",
+        ],
+        "tono": ("informativo y urgente, sin adornos. Frases muy cortas. "
+                 "Puedes dar fecha, hora y precio si lo hay."),
+        "cta": "«Apúntate antes del viernes» o «Reserva tu sitio»",
+        "caption_regla": "dos líneas: qué y cuándo. Claro, sin poesía",
+        "imagenes": ("el local antes de abrir, mesas preparadas, barra vacía con las lámparas "
+                     "encendidas, sensación de espera"),
+        "prohibido": "historias largas, misterio vacío",
+    },
+    "fidelizar": {
+        "slides": 5,
+        "estructura": [
+            "Guiño a los de siempre: «esto es para los que ya conocen el sótano»",
+            "Lo nuevo o lo que casi nadie ha probado",
+            "El detalle que solo tienen los habituales",
+            "Agradecimiento sincero",
+            "Invitación a volver, sin vender",
+        ],
+        "tono": ("cómplice y agradecido, en primera persona del plural. "
+                 "Cercano, como hablar con un amigo. SIN precios."),
+        "cta": "«Pásate y pídemelo por su nombre» o «Ya sabes dónde estamos»",
+        "caption_regla": "cercano y breve, como un mensaje a un amigo",
+        "imagenes": ("rincones íntimos, la barra vista desde dentro, copas ya servidas, "
+                     "detalles del local que solo se ven si te quedas"),
+        "prohibido": "precio, descuentos, lenguaje de oferta",
+    },
+}
+
+HASHTAGS_BASE = ["#clandestino1920", "#salamanca", "#callezamora66"]
+
+# Cómo debe ser la foto según el objetivo (se añade al prompt de cada slide)
+IMAGEN_DETALLE = {
+    "vender": ("Make it mouth-watering: condensation on the glass, big clear ice, garnish in focus, "
+               "warm rim light on the liquid, close and appetising."),
+    "educar": ("Show the craft: raw ingredients on the counter, old bottles, bar tools, "
+               "hands working, macro detail of texture."),
+    "entretener": ("Mood and atmosphere only: silhouettes, red neon reflections, empty tables, "
+                   "a curious detail half hidden in the shadows. No hero product shot."),
+    "anunciar": ("The venue before service: tables set, pendant lamps on, bar ready and empty. "
+                 "Wide, quiet, expectant."),
+    "fidelizar": ("Intimate corner: the bar seen from behind, a freshly served glass waiting, "
+                  "details only regulars would notice."),
+}
+
+SLIDES_TEMPLATE = """CONTEXTO DEL BAR (usa SOLO esto):
 {context}
 
-FICHA DEL CÓCTEL:
+FICHA DEL CÓCTEL (datos reales; no los inventes):
 - Nombre: {nombre}
 - Precio: {precio}
 - Ingredientes: {ingredientes}
 - Alérgenos: {alergenos}
 - Descripción de la carta: {descripcion}
 
-TAREA: diseña un carrusel de Instagram de {n} slides para este cóctel, objetivo "{objetivo}".
-Estructura: slide 1 = gancho que pare el scroll; slides del medio = historia, ingredientes, ritual;
-último slide = llamada a la acción suave.
+OBJETIVO ELEGIDO: {objetivo_upper}
+
+ESTRUCTURA OBLIGATORIA (adáptala a {n} slides manteniendo el orden):
+{estructura}
+
+TONO: {tono}
+
+LLAMADA A LA ACCIÓN: {cta}
+
+PIE DE FOTO: {caption_regla}.
+- "caption_es": SOLO el texto en español. Sin inglés, sin separadores, sin hashtags.
+- "caption_en": SOLO el texto en inglés, mismo tono, no traducción literal.
+  El programa añade la raya separadora y los hashtags por su cuenta.
+- Exactamente 3 hashtags: {hashtags}
+
+IMÁGENES: todos los planos deben ser coherentes con este objetivo: {imagenes}.
+Cada plano DISTINTO del anterior (no repitas el mismo encuadre).
+PROHIBIDO: {prohibido}. Nada de barcos, mares, mapas ni metáforas literales.
+Sin texto en la imagen.
 
 Devuelve SOLO este JSON:
 {{
   "slides": [
-    {{
-      "titulo": "máximo 5 palabras, sin comillas ni punto final",
+    {{"titulo": "máximo 5 palabras, sin punto final",
       "texto": "máximo 18 palabras, una o dos frases",
-      "prompt_imagen": "descripción visual en español del plano: qué se ve, ángulo y luz. SIEMPRE dentro del bar (barra, botellas, copas, manos del barman). Nada de barcos, mares, mapas ni metáforas literales. Sin texto en la imagen."
-    }}
+      "prompt_imagen": "plano en español: qué se ve, ángulo, luz y detalle protagonista"}}
   ],
-  "caption": "pie de foto de Instagram: 2-3 párrafos cortos con la voz de Clandestino, con CTA y sin hashtags",
-  "hashtags": ["#clandestino1920", "..."]
+  "caption_es": "pie de foto en español según la regla de arriba",
+  "caption_en": "the same post in English, same tone",
+  "hashtags": ["#clandestino1920", "#salamanca", "#callezamora66"]
 }}
 Exactamente {n} slides."""
 
@@ -154,7 +278,7 @@ def _llm_json(system: str, prompt: str, max_tokens: int = 2000) -> dict:
 
 def build_carousel(tema: str, objetivo: str = "vender", n_slides: int = 5,
                    progress=None) -> dict:
-    """Devuelve la estructura del carrusel (slides + caption)."""
+    """Devuelve la estructura del carrusel (slides + pie de foto bilingüe)."""
 
     def log(msg: str, stage: str | None = None, **extra):
         if progress:
@@ -162,12 +286,18 @@ def build_carousel(tema: str, objetivo: str = "vender", n_slides: int = 5,
         else:
             print(msg)
 
+    objetivo = (objetivo or "vender").lower()
+    receta = OBJETIVOS.get(objetivo, OBJETIVOS["vender"])
+
     item = find_item(tema)
-    ctx = search_context(f"{item['nombre']} {' '.join(item.get('ingredientes') or [])}", top_k=6)
-    context_str = build_context_str(ctx)[:2500]
+    ctx = search_context(
+        f"{item['nombre']} {objetivo} tono estilo visual barra mesas luz", top_k=6)
+    context_str = build_context_str(ctx)[:2800]
     if not context_str:
         context_str = ("(No hay contexto recuperado del local en este momento. "
                        "Usa SOLO la ficha del cóctel que viene abajo.)")
+
+    estructura = "\n".join(f"  {i}. {paso}" for i, paso in enumerate(receta["estructura"], 1))
 
     prompt = SLIDES_TEMPLATE.format(
         context=context_str,
@@ -176,21 +306,28 @@ def build_carousel(tema: str, objetivo: str = "vender", n_slides: int = 5,
         ingredientes=", ".join(item.get("ingredientes") or []) or "no especificados",
         alergenos=", ".join(item.get("alergenos") or []) or "ninguno declarado",
         descripcion=item.get("descripcion", ""),
-        objetivo=objetivo,
+        objetivo_upper=objetivo.upper(),
+        estructura=estructura,
+        tono=receta["tono"],
+        cta=receta["cta"],
+        caption_regla=receta["caption_regla"],
+        imagenes=receta["imagenes"],
+        prohibido=receta["prohibido"],
+        hashtags=" ".join(HASHTAGS_BASE),
         n=n_slides,
     )
 
-    log(f"Escribiendo la historia de «{item['nombre']}»…", "writing")
+    log(f"Escribiendo el carrusel de «{item['nombre']}» para {objetivo}…", "writing")
 
     completion = _llm_json(
         (
             "Eres el Community Manager de Clandestino 1920, speakeasy de Salamanca "
-            "inspirado en la Ley Seca. Voz misteriosa, elegante y cómplice: 'nosotros', "
-            "'vosotros', 'guardianes', 'ritual', 'secreto'. Escribes en español de España. "
+            "inspirado en la Ley Seca. Escribes en español de España, con voz corta, "
+            "seca y misteriosa, y publicas siempre en español y en inglés. "
             "Respondes siempre JSON válido."
         ),
         prompt,
-        max_tokens=2200,
+        max_tokens=2400,
     )
 
     data = completion
@@ -198,16 +335,51 @@ def build_carousel(tema: str, objetivo: str = "vender", n_slides: int = 5,
     if not slides:
         raise RuntimeError("El LLM no devolvió slides")
 
+    caption_es = (data.get("caption_es") or data.get("caption") or "").strip()
+    caption_en = (data.get("caption_en") or "").strip()
+    hashtags = [h for h in (data.get("hashtags") or []) if h.strip()]
+    # los tres de siempre, en ese orden, y como mucho uno extra
+    hashtags = HASHTAGS_BASE + [h for h in hashtags if h not in HASHTAGS_BASE][:1]
+
+    caption = formatear_caption(caption_es, caption_en, hashtags)
+
     return {
         "tema": item["nombre"],
+        "objetivo": objetivo,
         "precio": item.get("precio"),
         "alergenos": item.get("alergenos") or [],
         "slides": slides[:n_slides],
-        "caption": data.get("caption", "").strip(),
-        "hashtags": list(dict.fromkeys(
-            (data.get("hashtags") or []) + ["#clandestino1920", "#salamanca", "#speakeasy"]
-        )),
+        "caption": caption_es,          # compatibilidad
+        "caption_es": caption_es,
+        "caption_en": caption_en,
+        "caption_full": caption,
+        "hashtags": hashtags,
     }
+
+
+def _limpiar_caption(texto: str) -> str:
+    """Quita hashtags y, si el modelo coló los dos idiomas juntos, se queda con el primero."""
+    t = (texto or "").strip()
+    t = re.split(r"\n\s*[-─~_=]{3,}\s*\n", t)[0]      # corta en la raya separadora
+    t = re.sub(r"#\w+", "", t)                        # fuera hashtags
+    return t.strip(" \n-─~")
+
+
+def formatear_caption(es: str, en: str, hashtags: list[str]) -> str:
+    """Pie de foto como los publica el bar: español, raya, inglés y 3 hashtags."""
+    es = _limpiar_caption(es)
+    en = _limpiar_caption(en)
+
+    # si el inglés ya viene repetido dentro del español, no se duplica
+    if en and en.lower().strip(" .") in es.lower():
+        en = ""
+
+    partes = [es]
+    if en:
+        partes.append("───────────────────")
+        partes.append(en)
+    partes.append(" ".join(hashtags))
+    return "\n\n".join(p for p in partes if p)
 
 
 # ─── RENDER ──────────────────────────────────────────────────────────────
@@ -421,12 +593,8 @@ def make_carousel(tema: str, objetivo: str = "vender", n_slides: int = 5,
             total=total, dir=out_dir.name)
         raw = tmp_dir / f"raw_{i:02d}.png"
         try:
-            generate_image(slide.get("prompt_imagen", data["tema"]), raw, style=(
-                "Photograph taken inside a 1920s speakeasy cocktail bar: dark walnut, brass, "
-                "warm amber lamp light, bottles and glassware, film grain, shallow depth of field, "
-                "photorealistic, vertical composition, no text, no watermark. "
-                "The scene must happen at the bar or in the lounge, never on a ship, at sea or outdoors."
-            ))
+            generate_image(slide.get("prompt_imagen", data["tema"]), raw,
+                           detalle=IMAGEN_DETALLE.get(data.get("objetivo", "vender"), ""))
         except Exception as e:  # noqa: BLE001
             raise RuntimeError(mensaje_red(e, "la IA de imágenes (Google Gemini)")) from e
         log(f"Foto {i} lista", "images", slide=i, total=total, dir=out_dir.name)
@@ -454,7 +622,7 @@ def make_carousel(tema: str, objetivo: str = "vender", n_slides: int = 5,
     else:
         print("  · las fotos .raw siguen en uso: se limpian en la próxima ejecución")
 
-    caption = f"{data['caption']}\n\n{' '.join(data['hashtags'])}\n"
+    caption = (data.get("caption_full") or data.get("caption", "")) + "\n"
     caption_path = out_dir / "caption.txt"
     caption_path.write_text(caption, encoding="utf-8")
 

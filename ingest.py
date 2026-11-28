@@ -158,6 +158,7 @@ def main():
         ("alergenos.md", "alergenos"),
         ("eventos.md", "eventos"),
         ("tono.md", "tono"),
+        ("estilo_visual.md", "estilo"),
     ]
     for fname, dtype in md_configs:
         fpath = DATA_DIR / fname
@@ -179,12 +180,12 @@ def main():
     # Test rápido
     test_query = "Old Fashioned whisky azucar angostura"
     test_vec = model.encode(test_query).tolist()
-    results = client.search(
+    results = client.query_points(
         collection_name=COLLECTION,
-        query_vector=test_vec,
+        query=test_vec,
         limit=3,
         with_payload=True
-    )
+    ).points
     print("\n🔍 Test búsqueda 'Old Fashioned':")
     for r in results:
         print(f"  [{r.score:.3f}] {r.payload.get('nombre') or r.payload.get('source')} — {r.payload['text'][:120]}...")

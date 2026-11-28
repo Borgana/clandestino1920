@@ -1,21 +1,25 @@
 #!/usr/bin/env python3
 """
-image_client.py — Genera las imágenes de cada plano con Gemini (nano banana).
+image_client.py — Genera las fotos de los slides con Gemini (nano banana),
+usando las fotos reales del local como referencia visual.
 
-Es la alternativa gratis a Runway/Kling: en vez de vídeo generado, generamos
-una foto vertical por plano y luego reel_builder.py le da movimiento (Ken Burns).
+Las referencias son las capturas de la cuenta de Instagram, recortadas a la zona
+de la foto y guardadas en assets/referencias/. Se envían junto al prompt para que
+la IA copie la luz, los materiales y el color del bar, no una idea genérica.
 
 Uso suelto:
     python image_client.py "copa de whisky bajo luz ámbar" salida.png
 """
 
 import base64
+import io
 import os
-import time
 import sys
+import time
 from pathlib import Path
 
 import requests
+from PIL import Image
 
 ENV_PATH = Path(__file__).parent / ".env"
 if ENV_PATH.exists():
@@ -32,12 +36,37 @@ if not API_KEY:
 MODEL = os.environ.get("IMAGE_MODEL", "gemini-2.5-flash-image")
 URL = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent"
 
-# Estilo común: así todos los planos parecen del mismo spot
+REF_DIR = Path(__file__).parent / "assets" / "referencias"
+
+# Lo que hace que la foto parezca del local y no de un bar cualquiera.
 STYLE = (
-    "Cinematic photograph, 1920s speakeasy in Salamanca, dim warm amber lamp light, "
-    "dark walnut and brass, film grain, shallow depth of field, photorealistic, "
-    "vertical 9:16 composition, no text, no watermark"
+    "Photograph taken inside Clandestino 1920, a tiny 1920s speakeasy in Salamanca (Spain). "
+    "Match the reference photos: near-total darkness, a single warm tungsten source "
+    "(yellow enamel dome pendant lamps over the bar), glossy dark-red varnished wooden counter "
+    "with long reflections, polished brass foot rail, backlit bottles, old wooden beams, "
+    "a faint red neon glow far in the out-of-focus background. "
+    "Fine film grain, deep but not crushed blacks, warm amber highlights. "
+    "Shot on 35mm at f/1.8, camera at counter height, off-centre composition, shallow focus. "
+    "No daylight, no white background, no studio lighting, no flash, no text, no watermark, "
+    "no visible faces looking at camera."
 )
+
+# Referencias por defecto: la barra con las lámparas y la sala con las mesas.
+DEFAULT_REFS = ["ref_101429.jpg", "ref_101721.jpg"]
+
+
+def referencias_por_defecto() -> list[Path]:
+    refs = [REF_DIR / n for n in DEFAULT_REFS if (REF_DIR / n).exists()]
+    return refs or sorted(REF_DIR.glob("*.jpg"))[:2]
+
+
+def _b64_ref(path: Path, max_px: int = 768) -> str:
+    """Reduce y codifica la referencia en base64 (menos tokens, misma información)."""
+    img = Image.open(path).convert("RGB")
+    img.thumbnail((max_px, max_px), Image.LANCZOS)
+    buf = io.BytesIO()
+    img.save(buf, "JPEG", quality=85, optimize=True)
+    return base64.b64encode(buf.getvalue()).decode()
 
 
 def _post_with_retry(url: str, body: dict, attempts: int = 4) -> requests.Response:
@@ -63,12 +92,37 @@ def _post_with_retry(url: str, body: dict, attempts: int = 4) -> requests.Respon
     raise RuntimeError(f"No se pudo conectar con Gemini tras {attempts} intentos: {last}")
 
 
-def generate_image(prompt: str, output_path: Path, style: str = STYLE) -> Path:
-    """Genera una imagen 9:16 y la guarda en output_path."""
-    full_prompt = f"{prompt}. {style}" if style else prompt
+def generate_image(prompt: str, output_path: Path, style: str = STYLE,
+                   refs: list[Path] | None = None, detalle: str = "") -> Path:
+    """
+    Genera una imagen 9:16 y la guarda en output_path.
+
+    prompt  : qué se ve (el plano)
+    detalle : matiz del objetivo (más producto, más ambiente...). Opcional.
+    refs    : fotos del local como referencia. Por defecto, las de assets/referencias.
+    """
+    if refs is None:
+        refs = referencias_por_defecto()
+
+    texto = f"{prompt}."
+    if detalle:
+        texto += f" {detalle}."
+    if refs:
+        texto += (" The attached photos are real pictures of this exact bar: copy their lighting, "
+                  "materials, colour palette and mood. Do not copy their composition.")
+    texto += f" {style}"
+
+    parts: list[dict] = [{"text": texto}]
+    for r in refs:
+        try:
+            parts.append({
+                "inline_data": {"mime_type": "image/jpeg", "data": _b64_ref(Path(r))}
+            })
+        except Exception as e:  # noqa: BLE001
+            print(f"  ⚠ referencia {r} no válida: {e}")
 
     body = {
-        "contents": [{"parts": [{"text": full_prompt}]}],
+        "contents": [{"parts": parts}],
         "generationConfig": {"imageConfig": {"aspectRatio": "9:16"}},
     }
 
@@ -77,8 +131,7 @@ def generate_image(prompt: str, output_path: Path, style: str = STYLE) -> Path:
         raise RuntimeError(f"Gemini ERROR {r.status_code}: {r.text[:400]}")
 
     data = r.json()
-    parts = data["candidates"][0]["content"].get("parts", [])
-    for p in parts:
+    for p in data["candidates"][0]["content"].get("parts", []):
         inline = p.get("inlineData") or p.get("inline_data")
         if inline:
             raw = base64.b64decode(inline["data"])
