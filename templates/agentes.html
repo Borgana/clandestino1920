@@ -64,6 +64,15 @@
   .pizarra.activa .fila{opacity:1; transition-delay:calc(var(--i) * .7s)}
   .pizarra.activa .notafinal{opacity:1; transition-delay:4.2s}
 
+  /* depuración: congela las animaciones a mitad para poder revisarlas (solo con ?t=1) */
+  body.dbg .agente[data-id="bartender"] .mover{animation:camina 7s both;
+    animation-play-state:paused; animation-delay:-3.5s}
+  body.dbg .prop[data-id="ilustrador"] .flash circle{animation:flasheo 1.6s infinite;
+    animation-play-state:paused; animation-delay:-1.08s}
+  body.dbg .prop[data-id="redactor"] .carro{animation:carro .42s infinite;
+    animation-play-state:paused; animation-delay:-.21s}
+  body.dbg .pizarra .fila, body.dbg .pizarra .notafinal{opacity:1}
+
   #burbuja{position:absolute;max-width:320px;padding:10px 14px;background:rgba(12,22,14,.94);
     border:2px solid #6E8A5A;border-radius:10px;font-family:Consolas,monospace;font-size:11.5px;
     line-height:1.45;color:#DFF0D2;opacity:0;transition:opacity .25s,transform .25s;
@@ -199,6 +208,10 @@ function activar(id, mensaje, estado, paso) {
   document.querySelectorAll('.pizarra').forEach(g => g.classList.toggle('activa', id === 'profesor'));
   document.querySelectorAll('.agente').forEach(g =>
     g.classList.toggle('camina', id === 'bartender' && (paso || '').includes('sirviendo')));
+  // mientras el camarero cruza la sala, su cartel se esconde (está en otro sitio)
+  const etBart = document.querySelector('.et[data-id="bartender"]');
+  if (etBart) etBart.style.opacity =
+    (id === 'bartender' && (paso || '').includes('sirviendo')) ? '0' : '';
 
   document.querySelectorAll('.et').forEach(e => {
     const on = e.dataset.id === id;
@@ -299,6 +312,27 @@ sondeo();
 setInterval(sondeo, 1200);
 if (location.search.includes('sim')) setTimeout(arrancarGuion, 600);
 if (location.search.includes('camina')) document.querySelector('.agente[data-id="bartender"]').classList.add('camina');
+
+if (location.search.includes('t=1')) {
+  document.body.classList.add('dbg');
+  const _act = activar;
+  activar = function (...a) {
+    console.log('PRUEBA-TURNO t=' + Math.round(performance.now()) + ' id=' + a[0] + ' estado=' + a[2]);
+    return _act.apply(null, a);
+  };
+  setTimeout(() => {
+    const b = document.querySelector('.agente[data-id="bartender"]');
+    const casa = b.getAttribute('transform');
+    const mov = getComputedStyle(b.querySelector('.mover')).transform;
+    const fl = getComputedStyle(document.querySelector('.prop[data-id="ilustrador"] .flash circle')).opacity;
+    const pz = getComputedStyle(document.querySelector('.pizarra .fila')).opacity;
+    const cr = getComputedStyle(document.querySelector('.prop[data-id="redactor"] .carro')).transform;
+    console.log('PRUEBA-BART casa=' + casa + ' mover=' + mov);
+    console.log('PRUEBA-FLASH opacidad=' + fl);
+    console.log('PRUEBA-PIZARRA opacidad=' + pz);
+    console.log('PRUEBA-CARRO transform=' + cr);
+  }, 900);
+}
 
 if (location.search.includes('live')) {
   $('controles').style.display = 'none';
