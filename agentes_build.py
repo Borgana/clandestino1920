@@ -3,8 +3,9 @@
 agentes_build.py — Genera templates/agentes.html
 
 La «sala de agentes»: un speakeasy de 1920 en isométrico (SVG puro, sin imágenes
-externas) con seis agentes trabajando de verdad. La escena escucha los eventos del
-panel (/api/ultimo) y se ilumina el agente que toca.
+externas) con seis agentes trabajando. La escena escucha los eventos del panel
+(/api/ultimo) y representa el turno de cada agente con su tiempo (7 s), aunque el
+trabajo real vaya a otro ritmo.
 
 Ejecuta:  python agentes_build.py
 """
@@ -58,35 +59,34 @@ def box(x, y, w, d, h, color, z0=0.0, top=None, right=None):
             + poly([p00, p10, p11, p01], top))
 
 
-def room_depth(x, y):
+def depth(x, y):
     return x + y
 
 
 # ─────────────────────────── muebles ─────────────────────────────
-def desk_svg(x, y, w=1.9, d=0.95, color="#6B3A22", z0=0.0):
-    """Mesa de despacho con patas, cajonera y tapa gruesa."""
+def desk_svg(x, y, w=1.9, d=0.95, color="#6B3A22"):
     out = []
     alto = 40
     for (px, py) in ((x + 0.08, y + 0.08), (x + w - 0.16, y + 0.08),
                      (x + 0.08, y + d - 0.16), (x + w - 0.16, y + d - 0.16)):
-        out.append(box(px, py, 0.09, 0.09, alto - 6, shade(color, 0.55), z0=z0))
-    out.append(box(x + w - 0.52, y + 0.12, 0.44, d - 0.24, alto - 8, shade(color, 0.8), z0=z0))
+        out.append(box(px, py, 0.09, 0.09, alto - 6, shade(color, 0.55)))
+    out.append(box(x + w - 0.52, y + 0.12, 0.44, d - 0.24, alto - 8, shade(color, 0.8)))
     for k in range(3):
-        out.append(box(x + w - 0.47, y + 0.16, 0.34, 0.05, 7, "#B9914F", z0=z0 + 6 + k * 10))
-    out.append(box(x, y, w, d, 7, color, z0=z0 + alto - 7, top=shade(color, 1.35),
+        out.append(box(x + w - 0.47, y + 0.16, 0.34, 0.05, 7, "#B9914F", z0=6 + k * 10))
+    out.append(box(x, y, w, d, 7, color, z0=alto - 7, top=shade(color, 1.35),
                    right=shade(color, 0.7)))
-    out.append(box(x + 0.14, y + 0.14, w - 0.85, d - 0.3, 1.5, "#2E4A34", z0=z0 + alto))
+    out.append(box(x + 0.14, y + 0.14, w - 0.85, d - 0.3, 1.5, "#2E4A34", z0=alto))
     return "".join(out)
 
 
-def chair_svg(x, y, color="#4A2C1A", z0=0.0):
+def chair_svg(x, y, color="#4A2C1A"):
     out = []
     for (px, py) in ((x + 0.04, y + 0.04), (x + 0.34, y + 0.04),
                      (x + 0.04, y + 0.34), (x + 0.34, y + 0.34)):
-        out.append(box(px, py, 0.06, 0.06, 20, shade(color, 0.6), z0=z0))
-    out.append(box(x, y, 0.44, 0.44, 5, color, z0=z0 + 20, top=shade(color, 1.25)))
-    out.append(box(x + 0.02, y + 0.02, 0.40, 0.07, 26, shade(color, 0.9), z0=z0 + 24))
-    out.append(box(x + 0.06, y + 0.03, 0.32, 0.05, 20, "#5C1F24", z0=z0 + 27))
+        out.append(box(px, py, 0.06, 0.06, 20, shade(color, 0.6)))
+    out.append(box(x, y, 0.44, 0.44, 5, color, z0=20, top=shade(color, 1.25)))
+    out.append(box(x + 0.02, y + 0.02, 0.40, 0.07, 26, shade(color, 0.9), z0=24))
+    out.append(box(x + 0.06, y + 0.03, 0.32, 0.05, 20, "#5C1F24", z0=27))
     return "".join(out)
 
 
@@ -104,10 +104,10 @@ def stool_svg(x, y, color="#5C1F24"):
     return "".join(out)
 
 
-def table_svg(x, y, r=0.62, color="#6B3A22", tablero=None):
-    out = [box(x - 0.07, y - 0.07, 0.14, 0.14, 6, "#3E2415")]
-    out.append(box(x - 0.04, y - 0.04, 0.08, 0.08, 20, shade(color, 0.6)))
-    cx, cy = iso(x, y, 26)
+def table_svg(x, y, r=0.62, color="#6B3A22", tablero=None, z0=0.0):
+    out = [box(x - 0.07, y - 0.07, 0.14, 0.14, 6, "#3E2415", z0=z0)]
+    out.append(box(x - 0.04, y - 0.04, 0.08, 0.08, 20, shade(color, 0.6), z0=z0))
+    cx, cy = iso(x, y, z0 + 26)
     rx, ry = r * TW / 1.32, r * TH / 1.32
     out.append(f'<ellipse cx="{cx:.0f}" cy="{cy:.0f}" rx="{rx:.0f}" ry="{ry:.0f}" '
                f'fill="{shade(color, 0.85)}"/>')
@@ -121,36 +121,64 @@ def table_svg(x, y, r=0.62, color="#6B3A22", tablero=None):
 
 def shelf_bar_svg(x, y, w, d=0.36, alto=156, color="#3A2416", z0=0.0):
     out = [box(x, y, w, d, alto, color, z0=z0)]
-    out.append(poly([iso(x + 0.05, y + d + 0.01, z0 + alto - 6), iso(x + w - 0.05, y + d + 0.01, z0 + alto - 6),
-                     iso(x + w - 0.05, y + d + 0.01, z0 + 14), iso(x + 0.05, y + d + 0.01, z0 + 14)],
+    out.append(poly([iso(x + 0.05, y + d + 0.01, z0 + alto - 6),
+                     iso(x + w - 0.05, y + d + 0.01, z0 + alto - 6),
+                     iso(x + w - 0.05, y + d + 0.01, z0 + 14),
+                     iso(x + 0.05, y + d + 0.01, z0 + 14)],
                     "#F0B45A", opacity=0.16))
     for k in range(4):
         z = z0 + 24 + k * 24
         out.append(box(x + 0.02, y + 0.02, w - 0.04, d - 0.04, 4, "#6B4526", z0=z))
-        n = int((w - 0.4) / 0.32)
         for i in range(int((w - 0.4) / 0.32)):
             col = ["#48663C", "#7A2F22", "#8A6B3E", "#2F4E5E", "#6B3A55", "#B08A4A"][(k * 2 + i) % 6]
-            alto_b = 15 + (i * 7 + k * 11) % 11
+            alto_b = 12 + (i * 7 + k * 11) % 9
             bx0 = x + 0.16 + i * 0.32
             out.append(box(bx0, y + 0.06, 0.11, 0.18, alto_b, col, z0=z + 4))
             out.append(box(bx0 + 0.04, y + 0.10, 0.04, 0.06, 5, col, z0=z + 4 + alto_b))
-            out.append(box(bx0 + 0.02, y + 0.04, 0.08, 0.01, 5, "#E8DCC0", z0=z + 8))
+            out.append(box(bx0 + 0.02, y + 0.04, 0.08, 0.01, 4, "#E8DCC0", z0=z + 7))
     return "".join(out)
 
 
-def blackboard_svg(x, y, w=2.4, z0=20):
-    out = [box(x, y, w, 0.12, 104, "#4A3320", z0=z0)]
-    out.append(poly([iso(x + 0.07, y + 0.13, z0 + 98), iso(x + w - 0.07, y + 0.13, z0 + 98),
+def blackboard_svg(x, y, w=3.0, z0=30):
+    """Pizarra con los criterios y la nota: lo que corrige el profesor."""
+    out = [box(x, y, w, 0.12, 116, "#4A3320", z0=z0)]
+    out.append(poly([iso(x + 0.07, y + 0.13, z0 + 110), iso(x + w - 0.07, y + 0.13, z0 + 110),
                      iso(x + w - 0.07, y + 0.13, z0 + 8), iso(x + 0.07, y + 0.13, z0 + 8)],
-                    "#20301E"))
-    for k, largo in enumerate((0.9, 1.3, 0.6)):
-        a = iso(x + 0.25, y + 0.14, z0 + 78 - k * 22)
-        out.append(f'<rect x="{a[0]:.0f}" y="{a[1]:.0f}" width="{largo * TW / 2:.0f}" height="3" '
-                   f'fill="#D7CDB4" opacity=".7"/>')
+                    "#1E2E1C"))
     out.append(box(x + 0.08, y + 0.05, w - 0.16, 0.10, 3, "#6B4526", z0=z0 + 6))
     for i in range(3):
         out.append(box(x + 0.3 + i * 0.22, y + 0.06, 0.09, 0.05, 2, "#E8DCC0", z0=z0 + 9))
-    return "".join(out)
+
+    # texto: va en el plano de la pared (por eso el skew)
+    tx, ty = iso(x + 0.10, y + 0.14, z0 + 92)
+    criterios = [("VOZ DE MARCA", "8,5"), ("CLARIDAD", "9,0"), ("GANCHO", "8,0"),
+                 ("PRECIO", "9,5"), ("CTA", "8,0")]
+    alto_fila = 14
+    filas = "".join(
+        f'<g class="fila" style="--i:{i}">'
+        f'<text x="0" y="{i * alto_fila}" font-family="Consolas,monospace" font-size="5.4" '
+        f'letter-spacing=".3" fill="#CFE3C4" opacity=".95">{nom}</text>'
+        f'<text x="86" y="{i * alto_fila}" text-anchor="end" font-family="Consolas,monospace" '
+        f'font-size="5.4" fill="#E9B96E">{nota}</text>'
+        f'<path d="M0,{i * alto_fila + 3.5} L86,{i * alto_fila + 3.5}" stroke="#CFE3C4" '
+        f'stroke-width=".35" opacity=".22"/></g>'
+        for i, (nom, nota) in enumerate(criterios))
+
+    y_fin = len(criterios) * alto_fila
+    return (out[0] + "".join(out[1:4]) +
+            f'<g class="pizarra" transform="translate({tx:.0f},{ty:.0f}) skewY(26.565)">'
+            f'<text x="0" y="-7" font-family="Georgia,serif" font-size="6.5" '
+            f'letter-spacing="1.2" fill="#D9B25A">INFORME</text>'
+            f'{filas}'
+            f'<g class="notafinal">'
+            f'<path d="M0,{y_fin + 2} L86,{y_fin + 2}" stroke="#CFE3C4" stroke-width=".7" '
+            f'opacity=".5"/>'
+            f'<text x="0" y="{y_fin + 14}" font-family="Georgia,serif" font-size="7" '
+            f'letter-spacing=".5" fill="#FFD98A">NOTA</text>'
+            f'<text x="70" y="{y_fin + 15}" text-anchor="end" font-family="Georgia,serif" '
+            f'font-size="12" fill="#FFD98A">8,6</text>'
+            f'<text x="86" y="{y_fin + 15}" text-anchor="end" font-family="Georgia,serif" '
+            f'font-size="6.5" fill="#8FBF6E">/10</text></g></g>')
 
 
 def lectern_svg(x, y):
@@ -160,23 +188,37 @@ def lectern_svg(x, y):
     return "".join(out)
 
 
-# ─────────────────────────── herramientas ────────────────────────
+# ─────────────────────── herramientas (con clases para animar) ────
 def tool_typewriter(x, y, z0=40):
-    out = [box(x, y, 0.66, 0.5, 8, "#26221E", z0=z0)]
-    out.append(box(x - 0.02, y - 0.02, 0.70, 0.54, 4, "#3A352E", z0=z0 + 8))
-    out.append(box(x + 0.05, y + 0.04, 0.56, 0.28, 4, "#4A453E", z0=z0 + 12))
-    for i in range(4):
+    """Máquina de escribir: rodillo, carro móvil, teclado y papel."""
+    out = [box(x, y, 0.70, 0.52, 7, "#20201C", z0=z0)]
+    out.append(box(x - 0.02, y - 0.02, 0.74, 0.56, 5, "#3E382F", z0=z0 + 7))
+    out.append(box(x + 0.04, y + 0.04, 0.60, 0.30, 4, "#4A453E", z0=z0 + 12))
+    for i in range(5):
         for k in range(3):
-            out.append(box(x + 0.10 + i * 0.13, y + 0.08 + k * 0.08, 0.07, 0.05, 2,
-                           "#D8CEC0", z0=z0 + 16))
-    px, py = iso(x + 0.33, y + 0.02, z0 + 24)
-    out.append(f'<rect x="{px - 13:.0f}" y="{py - 26:.0f}" width="26" height="26" fill="#F2EADA"/>')
-    out.append(f'<rect x="{px - 13:.0f}" y="{py - 24:.0f}" width="26" height="1.4" fill="#B9AF9A"/>')
-    out.append(f'<rect x="{px - 13:.0f}" y="{py - 19:.0f}" width="26" height="1.4" fill="#B9AF9A"/>')
+            out.append(box(x + 0.08 + i * 0.11, y + 0.08 + k * 0.08, 0.06, 0.05, 2.5,
+                           "#E8DCC0", z0=z0 + 16))
+    # carro (se mueve al escribir)
+    cx, cy = iso(x + 0.20, y - 0.06, z0 + 22)
+    out.append(f'<g class="carro">'
+               f'<rect x="{cx:.0f}" y="{cy - 6:.0f}" width="40" height="7" rx="2" fill="#2A2620"/>'
+               f'<rect x="{cx + 2:.0f}" y="{cy - 12:.0f}" width="36" height="7" rx="3" fill="#6B6355"/>'
+               f'<rect x="{cx + 6:.0f}" y="{cy - 34:.0f}" width="28" height="24" fill="#F4EDDB"/>'
+               f'<rect x="{cx + 6:.0f}" y="{cy - 30:.0f}" width="28" height="1.2" fill="#B9AF9A"/>'
+               f'<rect x="{cx + 6:.0f}" y="{cy - 25:.0f}" width="28" height="1.2" fill="#B9AF9A"/>'
+               f'<rect x="{cx + 6:.0f}" y="{cy - 20:.0f}" width="18" height="1.2" fill="#B9AF9A"/>'
+               f'</g>')
+    # lámpara de escritorio
+    lx, ly = iso(x - 0.16, y + 0.42, z0 + 6)
+    out.append(f'<rect x="{lx - 2:.0f}" y="{ly - 22:.0f}" width="3" height="22" fill="#8A6B3E"/>')
+    out.append(f'<path d="M{lx - 10:.0f},{ly - 24:.0f} Q{lx:.0f},{ly - 36:.0f} {lx + 10:.0f},{ly - 24:.0f} Z" '
+               f'fill="#3E6B52"/>')
+    out.append(f'<circle cx="{lx:.0f}" cy="{ly - 20:.0f}" r="4" fill="#FFE9AE"/>')
     return "".join(out)
 
 
 def tool_camera(x, y):
+    """Cámara de fuelle sobre trípode, con flash que dispara."""
     cx, cy = iso(x, y, 0)
     out = []
     for dx in (-26, 0, 26):
@@ -189,9 +231,13 @@ def tool_camera(x, y):
                f'L{cx + 24:.0f},{cy - 56:.0f} L{cx + 8:.0f},{cy - 60:.0f} Z" fill="#3A3128"/>')
     out.append(f'<circle cx="{cx + 26:.0f}" cy="{cy - 65:.0f}" r="8" fill="#14110D" '
                f'stroke="#C6A05B" stroke-width="2"/>')
-    out.append(f'<rect x="{cx - 30:.0f}" y="{cy - 92:.0f}" width="20" height="14" rx="2" '
+    out.append(f'<circle cx="{cx + 26:.0f}" cy="{cy - 65:.0f}" r="3.5" fill="#7FA8B8"/>')
+    # foco del flash
+    out.append(f'<rect x="{cx - 30:.0f}" y="{cy - 94:.0f}" width="20" height="14" rx="2" '
                f'fill="#D9D2C0"/>')
-    out.append(f'<circle cx="{cx - 20:.0f}" cy="{cy - 85:.0f}" r="5" fill="#FFF6DC"/>')
+    out.append(f'<g class="flash"><circle cx="{cx - 20:.0f}" cy="{cy - 87:.0f}" r="26" '
+               f'fill="url(#flashGrad)"/></g>')
+    out.append(f'<circle cx="{cx - 20:.0f}" cy="{cy - 87:.0f}" r="4.5" fill="#FFF6DC"/>')
     return "".join(out)
 
 
@@ -199,22 +245,28 @@ def tool_reels(x, y, z0=40):
     out = []
     for (dx, dy) in ((0.0, 0.0), (0.34, 0.06)):
         cx, cy = iso(x + dx, y + dy, z0 + 14)
-        out.append(f'<circle cx="{cx:.0f}" cy="{cy:.0f}" r="13" fill="#2A2622"/>')
-        out.append(f'<circle cx="{cx:.0f}" cy="{cy:.0f}" r="9" fill="#4A443C"/>')
-        out.append(f'<circle cx="{cx:.0f}" cy="{cy:.0f}" r="3" fill="#C6A05B"/>')
-    out.append(box(x + 0.02, y + 0.3, 0.5, 0.16, 10, "#2A2622", z0=z0))
-    out.append(box(x + 0.04, y + 0.33, 0.44, 0.03, 3, "#E8DCC0", z0=z0 + 7))
+        out.append(f'<circle cx="{cx:.0f}" cy="{cy:.0f}" r="12" fill="#2A2622"/>')
+        out.append(f'<circle cx="{cx:.0f}" cy="{cy:.0f}" r="8" fill="#4A443C"/>')
+        out.append(f'<circle cx="{cx:.0f}" cy="{cy:.0f}" r="2.6" fill="#C6A05B"/>')
+    # fotos que se van apilando
+    for i in range(3):
+        px, py = iso(x + 0.18 + i * 0.06, y + 0.34, z0 + 2 + i * 2)
+        out.append(f'<g class="carta" style="--i:{i}">'
+                   f'<rect x="{px:.0f}" y="{py - 14:.0f}" width="18" height="14" rx="1" '
+                   f'fill="#F2EADA" stroke="#9A917E" stroke-width=".7"/></g>')
     return "".join(out)
 
 
 def tool_newspaper(x, y, z0=26):
-    out = [box(x, y, 0.52, 0.34, 2, "#EDE3CC", z0=z0)]
+    """Carta y lupa sobre la mesa del investigador."""
+    out = [box(x, y, 0.58, 0.40, 2, "#F2EADA", z0=z0)]
     for k in range(4):
-        out.append(box(x + 0.05, y + 0.05 + k * 0.07, 0.42, 0.02, 1, "#9A917E", z0=z0 + 2))
-    cx, cy = iso(x + 0.62, y + 0.28, z0 + 10)
+        out.append(box(x + 0.05, y + 0.06 + k * 0.08, 0.46, 0.025, 1, "#8E8571", z0=z0 + 2))
+    out.append(box(x + 0.06, y + 0.05, 0.20, 0.03, 1.5, "#8E2B2B", z0=z0 + 2))
+    cx, cy = iso(x + 0.62, y + 0.30, z0 + 12)
+    out.append(f'<circle cx="{cx:.0f}" cy="{cy:.0f}" r="9" fill="#BFE0E8" opacity=".28"/>')
     out.append(f'<circle cx="{cx:.0f}" cy="{cy:.0f}" r="9" fill="none" stroke="#C6A05B" '
                f'stroke-width="2.5"/>')
-    out.append(f'<circle cx="{cx:.0f}" cy="{cy:.0f}" r="9" fill="#BFE0E8" opacity=".25"/>')
     out.append(f'<path d="M{cx + 6:.0f},{cy + 6:.0f} L{cx + 15:.0f},{cy + 15:.0f}" '
                f'stroke="#8A5A2A" stroke-width="3.5"/>')
     return "".join(out)
@@ -224,12 +276,21 @@ def tool_shaker(x, y, z0=60):
     out = [box(x, y, 0.20, 0.20, 20, "#B9BCC0", z0=z0),
            box(x + 0.05, y + 0.05, 0.10, 0.10, 6, "#9BA0A6", z0=z0 + 20),
            box(x + 0.07, y + 0.07, 0.06, 0.06, 4, "#C6A05B", z0=z0 + 26)]
-    cx, cy = iso(x + 0.42, y + 0.12, z0)
-    out.append(f'<path d="M{cx - 7:.0f},{cy - 14:.0f} L{cx + 7:.0f},{cy - 14:.0f} '
-               f'L{cx + 4:.0f},{cy:.0f} L{cx - 4:.0f},{cy:.0f} Z" fill="#E8DCC0" opacity=".55"/>')
-    out.append(f'<rect x="{cx - 1:.0f}" y="{cy - 22:.0f}" width="2" height="8" '
-               f'fill="#E8DCC0" opacity=".6"/>')
     return "".join(out)
+
+
+def tool_cocktail(x, y, z0=26):
+    """Copa servida sobre la mesa (la que deja el bartender)."""
+    cx, cy = iso(x, y, z0)
+    return (f'<ellipse cx="{cx:.0f}" cy="{cy:.0f}" rx="11" ry="5.5" fill="#E8DCC0" opacity=".85"/>'
+            f'<g class="copa"><path d="M{cx - 7:.0f},{cy - 8:.0f} L{cx + 7:.0f},{cy - 8:.0f} '
+            f'L{cx + 3.5:.0f},{cy - 24:.0f} L{cx - 3.5:.0f},{cy - 24:.0f} Z" '
+            f'fill="#C46A2E" opacity=".85"/>'
+            f'<path d="M{cx - 7:.0f},{cy - 8:.0f} L{cx + 7:.0f},{cy - 8:.0f} '
+            f'L{cx + 5:.0f},{cy - 12:.0f} L{cx - 5:.0f},{cy - 12:.0f} Z" fill="#E8DCC0" '
+            f'opacity=".5"/>'
+            f'<rect x="{cx - 1:.0f}" y="{cy - 32:.0f}" width="2" height="10" fill="#E8DCC0" '
+            f'opacity=".6"/></g>')
 
 
 def tool_gramophone(x, y):
@@ -262,7 +323,6 @@ def persona(scale=4.0, flip=False, hat="fedora", coat="#7A6440", coat_dark=None,
             shirt="#EFE6D2", trousers="#2E2A22", skin=PAL["s"],
             accent="#C6A05B", apron=None, beard=False, glasses=False,
             bowtie=False, long_coat=False, sleeves=False):
-    """Un agente en pixel art de 14×26, con silueta propia según sombrero y ropa."""
     c = dict(o=PAL["o"], k=PAL["k"], w=shirt, s=skin, S=PAL["S"], g=accent,
              h=coat, H=coat_dark or shade(coat, 0.62), p=trousers, a=accent)
     capas = []
@@ -270,7 +330,6 @@ def persona(scale=4.0, flip=False, hat="fedora", coat="#7A6440", coat_dark=None,
     def R(x0, y0, x1, y1, col):
         capas.append((x0, y0, x1, y1, c.get(col, col)))
 
-    # cabeza
     R(4, 5, 10, 10, "o")
     R(5, 6, 9, 9, "s")
     R(5.2, 7, 6.2, 8, "k")
@@ -286,7 +345,6 @@ def persona(scale=4.0, flip=False, hat="fedora", coat="#7A6440", coat_dark=None,
         R(8, 7.4, 9, 8.4, "g")
         R(6.8, 7.4, 7.2, 7.8, "g")
 
-    # sombrero
     if hat == "fedora":
         R(3, 3, 11, 5, "h"); R(3, 4.6, 11, 5.2, "H"); R(4.5, 1, 9.5, 4, "h")
         R(4.5, 3.2, 9.5, 4.2, "H")
@@ -304,7 +362,6 @@ def persona(scale=4.0, flip=False, hat="fedora", coat="#7A6440", coat_dark=None,
     else:
         R(4.4, 3.4, 9.6, 5, "H")
 
-    # cuello y torso
     R(6, 10, 8, 11.4, "S")
     largo = 22 if long_coat else 20
     R(4, 11, 10, largo, "o")
@@ -325,7 +382,6 @@ def persona(scale=4.0, flip=False, hat="fedora", coat="#7A6440", coat_dark=None,
     R(5, 13, 5.8, 13.8, "H")
     R(5, 16, 5.8, 16.8, "H")
 
-    # brazos
     if sleeves:
         R(2.6, 12, 4, 17, "h"); R(10, 12, 11.4, 17, "h")
         R(2.8, 17, 3.8, 19.4, "s"); R(10.2, 17, 11.2, 19.4, "s")
@@ -333,7 +389,6 @@ def persona(scale=4.0, flip=False, hat="fedora", coat="#7A6440", coat_dark=None,
         R(2.6, 12, 4, 19, "h"); R(10, 12, 11.4, 19, "h")
         R(2.8, 19, 3.8, 20.4, "s"); R(10.2, 19, 11.2, 20.4, "s")
 
-    # piernas y zapatos
     R(4.4, largo, 6.4, 24, "p"); R(7.6, largo, 9.6, 24, "p")
     R(4.2, 24, 6.6, 25.6, "k"); R(7.4, 24, 9.8, 25.6, "k")
 
@@ -347,64 +402,73 @@ def persona(scale=4.0, flip=False, hat="fedora", coat="#7A6440", coat_dark=None,
 
 # ─────────────────────────── agentes ─────────────────────────────
 AGENTS = [
-    dict(id="investigador", nombre="EL INVESTIGADOR", x=3.20, y=3.05, flip=False,
-         papel="Busca en la carta, en la historia del local y en lo que se dijo de él.",
-         detalle="PISTAS",
+    dict(id="investigador", nombre="EL INVESTIGADOR", x=3.00, y=4.35, flip=False,
+         etiqueta=132,
+         papel="Lee la carta y busca la historia de cada cóctel.",
          p=dict(hat="trench", coat="#7A6440", coat_dark="#4E3E24", trousers="#2E2A22",
                 accent="#8E2B2B", long_coat=True)),
-    dict(id="bartender", nombre="EL BARTENDER", x=5.05, y=1.05, flip=False,
-         papel="Prepara el cóctel y se lo pasa al ilustrador para que lo fotografíe.",
-         detalle="COCTELERA",
+    dict(id="bartender", nombre="EL BARTENDER", x=3.45, y=1.10, flip=False,
+         etiqueta=150,
+         papel="Prepara el cóctel y lo deja en la mesa del ilustrador.",
          p=dict(hat="hair", coat="#7A2B2B", coat_dark="#4A1414", trousers="#1A1510",
                 accent="#C6A05B", apron="#EDE3CC", bowtie=True, sleeves=True)),
     dict(id="redactor", nombre="EL REDACTOR", x=9.55, y=4.62, flip=False,
+         etiqueta=150,
          papel="Escribe los textos de cada slide y el pie bilingüe.",
-         detalle="MÁQUINA",
          p=dict(hat="fedora", coat="#39414A", coat_dark="#232A32", trousers="#231E18",
                 accent="#8E2B2B")),
-    dict(id="ilustrador", nombre="EL ILUSTRADOR", x=4.45, y=6.55, flip=False,
-         papel="Hace las fotos del cóctel con la luz de tungsteno del local.",
-         detalle="CÁMARA",
+    dict(id="ilustrador", nombre="EL ILUSTRADOR", x=4.30, y=7.10, flip=False,
+         etiqueta=118,
+         papel="Fotografía el cóctel con la luz de tungsteno del local.",
          p=dict(hat="beret", coat="#6B5A32", coat_dark="#3E3418", trousers="#2A2418",
                 accent="#8E2B2B")),
     dict(id="montador", nombre="EL MONTADOR", x=12.95, y=4.70, flip=False,
+         etiqueta=150,
          papel="Monta los slides, la tipografía y el ZIP.",
-         detalle="CARRETES",
          p=dict(hat="cap", coat="#41304A", coat_dark="#281D30", trousers="#241C1A",
                 accent="#C6A05B", apron="#3A352E")),
-    dict(id="profesor", nombre="EL PROFESOR", x=14.05, y=1.55, flip=False,
-         papel="Corrige el carrusel y le pone nota sobre 10.",
-         detalle="PIZARRA",
+    dict(id="profesor", nombre="EL PROFESOR", x=13.95, y=2.55, flip=True,
+         etiqueta=214,
+         papel="Corrige el carrusel y escribe las notas en la pizarra.",
          p=dict(hat="cap", coat="#4A4438", coat_dark="#2C2820", trousers="#2A2620",
                 accent="#8E2B2B", bowtie=True, beard=True, glasses=True)),
 ]
 
+# herramienta propia de cada agente (va aparte para poder animarla)
 PROPS = {
-    "investigador": lambda x, y: tool_newspaper(x + 0.15, y + 0.42, z0=26),
-    "bartender": lambda x, y: tool_shaker(x + 0.55, y + 0.55),
-    "redactor": lambda x, y: tool_typewriter(x - 0.30, y + 0.45),
-    "ilustrador": lambda x, y: tool_camera(x + 0.95, y + 0.30),
-    "montador": lambda x, y: tool_reels(x - 0.35, y + 0.40),
+    "investigador": lambda x, y: tool_newspaper(x + 0.42, y + 0.55, z0=26),
+    "bartender": lambda x, y: tool_shaker(x + 0.60, y + 0.55),
+    "redactor": lambda x, y: tool_typewriter(x - 0.32, y + 0.42),
+    "ilustrador": lambda x, y: tool_camera(x + 0.95, y + 0.05),
+    "montador": lambda x, y: tool_reels(x - 0.38, y + 0.38),
     "profesor": lambda x, y: "",
 }
 
 
 def agents_svg():
-    drawn, anclas = [], []
+    """Devuelve piezas sueltas con su profundidad, para que el orden sea correcto."""
+    piezas, anclas = [], []
     for a in AGENTS:
         sx, sy = iso(a["x"], a["y"], 0)
-        drawn.append(
-            f'<g class="agente" data-id="{a["id"]}" transform="translate({sx:.0f},{sy:.0f})">'
-            f'<g class="cuerpo">'
-            f'<ellipse cx="0" cy="0" rx="19" ry="9" fill="#000" opacity=".42"/>'
-            f'{persona(4.0, a["flip"], **a["p"])}</g>'
-            f'<g class="aura"><ellipse cx="0" cy="-40" rx="36" ry="52" fill="#F0B45A" opacity="0"/></g>'
-            f'</g>'
-        )
-        drawn.append(PROPS[a["id"]](a["x"], a["y"]))
-        anclas.append(dict(id=a["id"], sx=round(sx), sy=round(sy, 1),
-                           nombre=a["nombre"], papel=a["papel"], detalle=a["detalle"]))
-    return "".join(drawn), anclas
+        # el camarero necesita saber cuánto tiene que andar hasta la mesa del ilustrador
+        estilo = ""
+        if a["id"] == "bartender":
+            mdx = iso(5.55, 7.30)[0] - sx
+            mdy = iso(5.55, 7.30)[1] - sy
+            estilo = f' style="--dx:{mdx:.0f}px;--dy:{mdy:.0f}px"'
+        piezas.append((depth(a["x"], a["y"]),
+                       f'<g class="agente" data-id="{a["id"]}"{estilo} '
+                       f'transform="translate({sx:.0f},{sy:.0f})">'
+                       f'<g class="mover">'
+                       f'<ellipse class="sombra" cx="0" cy="0" rx="19" ry="9" fill="#000" opacity=".42"/>'
+                       f'<g class="cuerpo">{persona(4.0, a["flip"], **a["p"])}</g>'
+                       f'<g class="aura"><ellipse cx="0" cy="-40" rx="36" ry="52" fill="#F0B45A" '
+                       f'opacity="0"/></g></g></g>'))
+        piezas.append((depth(a["x"], a["y"]) + 0.01,
+                       f'<g class="prop" data-id="{a["id"]}">{PROPS[a["id"]](a["x"], a["y"])}</g>'))
+        anclas.append(dict(id=a["id"], sx=sx, sy=sy, etiqueta=a["etiqueta"],
+                           nombre=a["nombre"], papel=a["papel"]))
+    return piezas, anclas
 
 
 # ─────────────────────────── sala ───────────────────────────────
@@ -445,7 +509,6 @@ def walls_svg() -> str:
 
 
 def despacho_svg() -> str:
-    """Tabique con puerta, suelo de tabla y rótulo: el despacho del profesor."""
     px, y0, y1 = 12.55, 0.0, 3.55
     out = []
     a, b = iso(px, y0), iso(NW, y0)
@@ -457,7 +520,6 @@ def despacho_svg() -> str:
         p2 = iso(NW, y0 + (y1 - y0) * t)
         out.append(f'<path d="M{p1[0]:.0f},{p1[1]:.0f} L{p2[0]:.0f},{p2[1]:.0f}" '
                    f'stroke="#2A1E14" stroke-width="1.4" opacity=".8"/>')
-
     for (ya, yb) in ((y0, 1.15), (2.35, y1)):
         out.append(box(px, ya, 0.22, yb - ya, 150, "#4A2A20"))
         out.append(poly([iso(px, ya, 150), iso(px + 0.22, ya, 150),
@@ -486,26 +548,10 @@ def neons_svg() -> str:
     )
 
 
-def secret_door_svg() -> str:
-    x = 6.0
-    out = [box(x, 0.05, 1.9, 0.30, 150, "#4A2E1E")]
-    for k in range(4):
-        z = 26 + k * 32
-        out.append(box(x + 0.05, 0.02, 1.8, 0.06, 4, "#6B4526", z0=z))
-        for n in range(5):
-            out.append(box(x + 0.15 + n * 0.33, 0.05, 0.10, 0.10, 16 + (n % 3) * 5,
-                           "#5C7A4A" if n % 2 else "#7A3B2E", z0=z + 4))
-    hx, hy = iso(x + 1.75, 0.06, 96)
-    out.append(f'<circle cx="{hx:.0f}" cy="{hy:.0f}" r="4" fill="#C6A05B"/>')
-    return "".join(out)
-
-
 def bar_svg() -> str:
-    bx, by, bw, bd = 1.4, 1.55, 8.6, 1.15
-    out = [box(1.9, 0.10, 7.6, 0.36, 84, "#4A2E1E"),
-           shelf_bar_svg(1.9, 0.10, 7.6, alto=104, z0=84)]   # va detrás: primero
-    for i in range(9):
-        out.append(box(2.05 + i * 0.8, 0.44, 0.7, 0.02, 52, "#5A3822", z0=16))
+    bx, by, bw, bd = 1.4, 1.50, 6.4, 1.05
+    out = [box(1.9, 0.10, 5.6, 0.34, 84, "#4A2E1E"),
+           shelf_bar_svg(1.9, 0.10, 5.6, d=0.34, alto=104, z0=84)]
     out.append(box(bx, by, bw, bd, 52, "#6B3A22"))
     for i in range(int(bw / 0.34)):
         out.append(box(bx + 0.08 + i * 0.34, by + bd - 0.02, 0.20, 0.04, 44, "#5A2E1A", z0=4))
@@ -521,10 +567,10 @@ def bar_svg() -> str:
         px, py = iso(bx + 0.2 + (bw - 0.4) * t, by + bd + 0.32, 0)
         out.append(f'<path d="M{px:.0f},{py:.0f} L{px:.0f},{py - 12:.0f}" stroke="#8A6B3E" '
                    f'stroke-width="4"/>')
-    # posavasos y copas sobre la barra
-    for i in range(4):
-        cxp, cyp = iso(bx + 0.8 + i * 1.4, by + 0.75, 60)
-        out.append(f'<ellipse cx="{cxp:.0f}" cy="{cyp:.0f}" rx="9" ry="4.5" fill="#E8DCC0" opacity=".8"/>')
+    for i in range(3):
+        cxp, cyp = iso(bx + 0.8 + i * 1.5, by + 0.70, 60)
+        out.append(f'<ellipse cx="{cxp:.0f}" cy="{cyp:.0f}" rx="9" ry="4.5" fill="#E8DCC0" '
+                   f'opacity=".8"/>')
         out.append(f'<path d="M{cxp - 5:.0f},{cyp - 6:.0f} L{cxp + 5:.0f},{cyp - 6:.0f} '
                    f'L{cxp + 3:.0f},{cyp - 20:.0f} L{cxp - 3:.0f},{cyp - 20:.0f} Z" '
                    f'fill="#DFE8EA" opacity=".45"/>')
@@ -569,35 +615,39 @@ def rug_svg() -> str:
 
 def scene_svg():
     objs = [(0, floor_svg()), (0, rug_svg()), (0.1, despacho_svg())]
-    agents_markup, anclas = agents_svg()
+    piezas, anclas = agents_svg()
 
-    objs.append((room_depth(1.4, 1.55), bar_svg()))
-    objs.append((room_depth(6.0, 0.3), secret_door_svg()))
-    objs.append((room_depth(2.6, 3.6), stool_svg(2.4, 2.85) + stool_svg(3.9, 2.85)
-                 + stool_svg(5.4, 2.85)))
-    objs.append((room_depth(3.5, 3.35), table_svg(3.5, 3.45, tablero="#E8DCC0")
-                 + chair_svg(4.15, 3.95) + chair_svg(2.8, 3.95)))
-    objs.append((room_depth(8.6, 5.2), desk_svg(8.6, 5.2) + chair_svg(9.6, 6.15)))
-    objs.append((room_depth(12.0, 5.2), desk_svg(12.0, 5.2) + chair_svg(13.0, 6.15)))
-    objs.append((room_depth(15.1, 4.7), box(15.1, 4.7, 0.7, 0.7, 96, "#3E3A36")
+    objs.append((depth(1.4, 1.95) + 8, bar_svg()))          # la barra tapa al camarero
+    objs.append((depth(2.0, 2.9), stool_svg(2.0, 2.95) + stool_svg(3.2, 2.95)
+                 + stool_svg(4.4, 2.95)))
+    # mesa del investigador, delante de él
+    objs.append((depth(3.3, 5.0), table_svg(3.40, 5.05, 0.60, tablero="#E8DCC0")
+                 + chair_svg(2.95, 3.70)))
+    # mesa del ilustrador con la copa que deja el bartender
+    objs.append((depth(5.1, 7.5), table_svg(5.15, 7.55, 0.52, tablero="#E8DCC0")
+                 + tool_cocktail(5.15, 7.55, z0=26)))
+    objs.append((depth(8.6, 5.2), desk_svg(8.6, 5.2) + chair_svg(9.6, 6.15)))
+    objs.append((depth(12.0, 5.2), desk_svg(12.0, 5.2) + chair_svg(13.0, 6.15)))
+    objs.append((depth(15.1, 4.7), box(15.1, 4.7, 0.7, 0.7, 96, "#3E3A36")
                  + box(15.15, 4.75, 0.6, 0.05, 20, "#4E4A44", z0=20)
                  + box(15.15, 4.75, 0.6, 0.05, 20, "#4E4A44", z0=48)))
-    objs.append((room_depth(2.2, 8.9), box(2.2, 8.9, 0.8, 0.8, 52, "#5A3B22")
+    objs.append((depth(2.2, 8.9), box(2.2, 8.9, 0.8, 0.8, 52, "#5A3B22")
                  + box(2.18, 8.88, 0.84, 0.84, 4, "#3A3A38", z0=14)
                  + box(2.18, 8.88, 0.84, 0.84, 4, "#3A3A38", z0=40)))
-    objs.append((room_depth(7.4, 6.9), table_svg(7.7, 7.3, 0.58) + chair_svg(7.0, 7.9)
+    objs.append((depth(7.4, 6.9), table_svg(7.7, 7.3, 0.58) + chair_svg(7.0, 7.9)
                  + chair_svg(8.4, 7.9)))
-    objs.append((room_depth(10.6, 8.6), table_svg(10.9, 8.9, 0.58) + chair_svg(10.2, 9.5)))
-    objs.append((room_depth(10.2, 3.2), tool_gramophone(10.4, 3.4)))
-    objs.append((room_depth(13.2, 0.15), blackboard_svg(13.3, 0.12, 2.2, z0=34)))
-    objs.append((room_depth(13.4, 2.6), lectern_svg(13.5, 2.65)))
+    objs.append((depth(10.6, 8.6), table_svg(10.9, 8.9, 0.58) + chair_svg(10.2, 9.5)))
+    objs.append((depth(10.2, 3.2), tool_gramophone(10.4, 3.4)))
+    # despacho del profesor: pizarra con criterios y atril
+    objs.append((depth(12.9, 0.2), blackboard_svg(12.95, 0.12, 3.0, z0=24)))
+    objs.append((depth(13.3, 3.0), lectern_svg(13.4, 3.05)))
     objs.append((0.05, frame_svg()))
-    objs.append((room_depth(99, 99), agents_markup))
+    objs.extend(piezas)
 
     objs.sort(key=lambda t: t[0])
     cuerpo = "".join(s for _, s in objs)
-    luces = (lamp_svg(3.0, 2.2) + lamp_svg(6.2, 3.6) + lamp_svg(9.6, 3.2)
-             + lamp_svg(13.0, 3.4) + lamp_svg(4.9, 8.2) + lamp_svg(14.2, 1.0))
+    luces = (lamp_svg(3.0, 2.4) + lamp_svg(6.2, 3.8) + lamp_svg(9.6, 3.2)
+             + lamp_svg(13.0, 3.4) + lamp_svg(4.9, 8.4) + lamp_svg(14.2, 1.0))
     return cuerpo, anclas, luces
 
 
@@ -608,12 +658,12 @@ def build() -> None:
     etiquetas = "".join(
         f'<div class="et" data-id="{a["id"]}" '
         f'data-x="{(a["sx"] - X0) / VIEW_W * 100:.2f}" '
-        f'data-y="{(a["sy"] - Y0 - (156 if i % 2 == 0 else 200)) / VIEW_H * 100:.2f}" '
+        f'data-y="{(a["sy"] - Y0 - a["etiqueta"]) / VIEW_H * 100:.2f}" '
         f'style="left:{(a["sx"] - X0) / VIEW_W * 100:.2f}%; '
-        f'top:{(a["sy"] - Y0 - (156 if i % 2 == 0 else 200)) / VIEW_H * 100:.2f}%">'
+        f'top:{(a["sy"] - Y0 - a["etiqueta"]) / VIEW_H * 100:.2f}%">'
         f'<span class="nom">{a["nombre"]}</span>'
         f'<span class="estado">esperando</span></div>'
-        for i, a in enumerate(anchors)
+        for a in anchors
     )
 
     html = f"""<!DOCTYPE html>
@@ -646,12 +696,41 @@ def build() -> None:
 
   .agente .cuerpo{{animation:resp 3.2s ease-in-out infinite;transform-origin:bottom center}}
   @keyframes resp{{0%,100%{{transform:translateY(0)}}50%{{transform:translateY(-1.6px)}}}}
-  .agente.activa .cuerpo{{animation:trabaja .42s steps(2,end) infinite}}
+  .agente.activa .cuerpo{{animation:trabaja .46s steps(2,end) infinite}}
   @keyframes trabaja{{0%{{transform:translateY(0)}}50%{{transform:translateY(-2.6px)}}100%{{transform:translateY(0)}}}}
   .agente.activa .aura ellipse{{opacity:.16;animation:aura 1.6s ease-in-out infinite}}
   @keyframes aura{{0%,100%{{opacity:.10}}50%{{opacity:.26}}}}
   .agente{{transition:filter .3s}}
   .agente.activa{{filter:drop-shadow(0 0 10px #F0B45A)}}
+
+  /* el camarero cruza la sala con la copa */
+  .agente.camina .mover{{animation:camina 7s ease-in-out both}}
+  @keyframes camina{{
+    0%{{transform:translate(0,0)}}
+    18%{{transform:translate(calc(var(--dx) * .55),calc(var(--dy) * .55))}}
+    40%,62%{{transform:translate(var(--dx),var(--dy))}}
+    84%{{transform:translate(calc(var(--dx) * .55),calc(var(--dy) * .55))}}
+    100%{{transform:translate(0,0)}}}}
+
+  /* flash de la cámara */
+  .prop[data-id="ilustrador"] .flash circle{{opacity:0}}
+  .prop.activa[data-id="ilustrador"] .flash circle{{animation:flasheo 1.6s infinite}}
+  @keyframes flasheo{{0%,62%,100%{{opacity:0}} 66%{{opacity:1}} 72%{{opacity:.55}}
+    80%{{opacity:0}}}}
+
+  /* carro de la máquina de escribir */
+  .prop.activa[data-id="redactor"] .carro{{animation:carro .42s steps(3,end) infinite}}
+  @keyframes carro{{0%{{transform:translateX(0)}}50%{{transform:translateX(-7px)}}100%{{transform:translateX(0)}}}}
+
+  /* fotos apilándose */
+  .prop.activa[data-id="montador"] .carta{{animation:apila 1.5s ease-in-out infinite;
+    animation-delay:calc(var(--i) * .18s); transform-origin:bottom center}}
+  @keyframes apila{{0%,100%{{transform:translateY(0)}}50%{{transform:translateY(-3px)}}}}
+
+  /* pizarra del profesor */
+  .pizarra .fila, .pizarra .notafinal{{opacity:0; transition:opacity .4s}}
+  .pizarra.activa .fila{{opacity:1; transition-delay:calc(var(--i) * .7s)}}
+  .pizarra.activa .notafinal{{opacity:1; transition-delay:4.2s}}
 
   #burbuja{{position:absolute;max-width:320px;padding:10px 14px;background:rgba(12,22,14,.94);
     border:2px solid #6E8A5A;border-radius:10px;font-family:Consolas,monospace;font-size:11.5px;
@@ -699,6 +778,11 @@ def build() -> None:
         <stop offset="60%" stop-color="#F0A64A" stop-opacity=".16"/>
         <stop offset="100%" stop-color="#F0A64A" stop-opacity="0"/>
       </radialGradient>
+      <radialGradient id="flashGrad">
+        <stop offset="0%" stop-color="#FFFDF2" stop-opacity=".95"/>
+        <stop offset="55%" stop-color="#FFE9AE" stop-opacity=".35"/>
+        <stop offset="100%" stop-color="#FFE9AE" stop-opacity="0"/>
+      </radialGradient>
       <filter id="neonGlow" x="-50%" y="-50%" width="200%" height="200%">
         <feGaussianBlur stdDeviation="4" result="b"/>
         <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
@@ -743,18 +827,32 @@ def build() -> None:
 
 <script>
 const AG = {{
-  investigador: {{nombre:'EL INVESTIGADOR', papel:'Busca en la carta, en la historia del local y en el estilo de la casa.'}},
-  bartender:    {{nombre:'EL BARTENDER',    papel:'Prepara el cóctel y se lo pasa al ilustrador para que lo fotografíe.'}},
+  investigador: {{nombre:'EL INVESTIGADOR', papel:'Lee la carta y busca la historia de cada cóctel.'}},
+  bartender:    {{nombre:'EL BARTENDER',    papel:'Prepara el cóctel y lo deja en la mesa del ilustrador.'}},
   redactor:     {{nombre:'EL REDACTOR',     papel:'Escribe los textos de cada slide y el pie bilingüe.'}},
-  ilustrador:   {{nombre:'EL ILUSTRADOR',   papel:'Hace las fotos del cóctel con la luz de tungsteno del local.'}},
+  ilustrador:   {{nombre:'EL ILUSTRADOR',   papel:'Fotografía el cóctel con la luz de tungsteno del local.'}},
   montador:     {{nombre:'EL MONTADOR',     papel:'Monta los slides, la tipografía, el ZIP y el pie de foto.'}},
-  profesor:     {{nombre:'EL PROFESOR',     papel:'Revisa el carrusel en su despacho y le pone nota sobre 10.'}}
+  profesor:     {{nombre:'EL PROFESOR',     papel:'Revisa el carrusel en su despacho y escribe las notas.'}}
 }};
 const ETAPA = {{research:'investigador', writing:'redactor', bartender:'bartender',
   images:'ilustrador', layout:'montador', export:'montador', review:'profesor', done:null}};
 
+// el guion de la escena: cada agente tiene su tiempo para hablar
+const GUION = [
+  ['investigador', 'Leyendo la carta… «Old Fashioned, 9,50 €». Aquí hay historia.', 'leyendo la carta'],
+  ['bartender',    'Bourbon, azúcar, angostura y naranja. Lo dejo en tu mesa.', 'preparando el cóctel'],
+  ['bartender',    'Aquí tienes el cóctel, listo para la foto.', 'sirviendo en la mesa'],
+  ['ilustrador',   'Flash. Tres fotos: el vaso, el hielo y la barra.', 'fotografiando'],
+  ['redactor',     'Titular, dos frases y el pie en español y en inglés.', 'escribiendo el post'],
+  ['montador',     'Texto encima, numeración, ZIP y pie de foto.', 'montando el carrusel'],
+  ['profesor',     'Voz de marca 8,5 · Claridad 9 · Gancho 8 · Precio 9,5 · CTA 8.', 'corrigiendo'],
+  ['profesor',     'Nota final: 8,6 sobre 10. Aprobado.', 'poniendo la nota'],
+];
+const MS_TURNO = 7000;   // 7 segundos por agente, aunque por dentro vaya más rápido
+
 const $ = id => document.getElementById(id);
-let activo = null, encargos = 0, temporizador = null, ultimoEvento = -1;
+let activo = null, encargos = 0, ultimoEvento = -1;
+let enGuion = false, iGuion = 0, tGuion = null, ultimoJob = null;
 
 function ficha(id, texto, estado) {{
   const a = AG[id];
@@ -763,8 +861,13 @@ function ficha(id, texto, estado) {{
   if (estado) $('t-estado').textContent = estado;
 }}
 
-function activar(id, mensaje, estado) {{
+function activar(id, mensaje, estado, paso) {{
   document.querySelectorAll('.agente').forEach(g => g.classList.toggle('activa', g.dataset.id === id));
+  document.querySelectorAll('.prop').forEach(g => g.classList.toggle('activa', g.dataset.id === id));
+  document.querySelectorAll('.pizarra').forEach(g => g.classList.toggle('activa', id === 'profesor'));
+  document.querySelectorAll('.agente').forEach(g =>
+    g.classList.toggle('camina', id === 'bartender' && (paso || '').includes('sirviendo')));
+
   document.querySelectorAll('.et').forEach(e => {{
     const on = e.dataset.id === id;
     e.classList.toggle('activa', on);
@@ -791,72 +894,60 @@ function activar(id, mensaje, estado) {{
   ficha(id, mensaje, estado);
 }}
 
+/* ── el guion: cada paso dura 7 s ── */
+function arrancarGuion() {{
+  clearTimeout(tGuion);
+  enGuion = true;
+  iGuion = 0;
+  $('h-estado').textContent = 'trabajando';
+  (function paso() {{
+    if (iGuion >= GUION.length) {{
+      enGuion = false;
+      activar(null);
+      $('h-estado').textContent = 'encargo entregado';
+      $('t-estado').textContent = 'COMPLETADO';
+      encargos++; $('t-encargos').textContent = encargos;
+      return;
+    }}
+    const [id, txt, est] = GUION[iGuion++];
+    activar(id, txt, est, est);
+    tGuion = setTimeout(paso, MS_TURNO);
+  }})();
+}}
+
+/* ── escucha al panel: arranca el guion cuando hay encargo nuevo ── */
 async function sondeo() {{
   try {{
     const r = await fetch('/api/ultimo', {{cache:'no-store'}});
     const d = await r.json();
     if (d.job && d.tema) $('h-tema').textContent = d.tema;
-    if (d.job && d.status === 'ok' && ultimoEvento < 0) {{
+
+    if (d.job && d.job !== ultimoJob && d.status === 'running') {{
+      ultimoJob = d.job;
+      arrancarGuion();
+    }}
+
+    // si el trabajo termina antes que el guion, el guion sigue (es el espectáculo)
+    if (d.job && d.job === ultimoJob && d.status === 'ok' && !enGuion && ultimoEvento < 0) {{
       $('h-estado').textContent = 'último encargo entregado';
       $('t-estado').textContent = 'COMPLETADO';
     }}
-    if (d.status === 'running') {{
-      $('h-estado').textContent = 'trabajando';
-      $('t-estado').textContent = 'OPERATIVO';
-      const evs = d.events || [];
-      for (let i = ultimoEvento + 1; i < evs.length; i++) {{
-        const ev = evs[i];
-        if (ev.stage && ETAPA[ev.stage] !== undefined) {{
-          activar(ETAPA[ev.stage], ev.msg, 'trabajando');
-        }}
-      }}
-      ultimoEvento = evs.length - 1;
-    }} else if (d.status === 'ok' && ultimoEvento >= 0) {{
-      activar(null);
-      $('h-estado').textContent = 'encargo entregado';
-      $('t-estado').textContent = 'COMPLETADO';
-      encargos++; $('t-encargos').textContent = encargos;
-      ultimoEvento = -1;
-    }} else if (d.status === 'error' && ultimoEvento >= 0) {{
-      activar(null); $('h-estado').textContent = 'error'; $('t-estado').textContent = 'ERROR';
-      ultimoEvento = -1;
-    }}
+    ultimoEvento = -1;
   }} catch (e) {{}}
 }}
 
-const GUION = [
-  ['investigador', 'Revisando la carta… el Mojito de fresa y maracuyá, 7,50 €.', 'buscando pistas', 3200],
-  ['bartender',    'Ron blanco, lima, hierbabuena y puré de maracuyá. Listo, para el ilustrador.', 'preparando', 3200],
-  ['ilustrador',   'Tres fotos: el cóctel, el detalle del vaso y la barra. Flash.', 'afotando', 3300],
-  ['redactor',     'Titular, dos frases y el pie en español y en inglés.', 'escribiendo', 3000],
-  ['montador',     'Texto encima, numeración y el ZIP empaquetado.', 'montando', 3000],
-  ['profesor',     'Nota: 8,5/10. La voz está, el gancho también. Aprobado.', 'corrigiendo', 3400],
-];
-function simular() {{
-  clearTimeout(temporizador);
-  $('h-estado').textContent = 'simulación';
-  let i = 0;
-  (function paso() {{
-    if (i >= GUION.length) {{
-      activar(null); $('h-estado').textContent = 'en espera'; $('t-estado').textContent = 'EN ESPERA';
-      return;
-    }}
-    const [id, txt, est, ms] = GUION[i++];
-    activar(id, txt, est);
-    temporizador = setTimeout(paso, ms);
-  }})();
-}}
-
-document.querySelector('[data-sim]').onclick = simular;
+document.querySelector('[data-sim]').onclick = arrancarGuion;
 document.querySelector('[data-todo]').onclick = () => {{
-  clearTimeout(temporizador);
+  clearTimeout(tGuion);
   document.querySelectorAll('.agente').forEach(g => g.classList.add('activa'));
   document.querySelectorAll('.et').forEach(e => e.classList.add('activa'));
+  document.querySelectorAll('.prop').forEach(g => g.classList.add('activa'));
   activar('investigador', 'Todos a la vez: el encargo completo en un turno.', 'en marcha');
   document.querySelectorAll('.agente').forEach(g => g.classList.add('activa'));
   $('t-activos').textContent = 6;
   setTimeout(() => {{
     document.querySelectorAll('.agente').forEach(g => g.classList.remove('activa'));
+    document.querySelectorAll('.prop').forEach(g => g.classList.remove('activa'));
     activar(null);
     $('t-activos').textContent = 0;
   }}, 6000);
@@ -868,15 +959,15 @@ document.addEventListener('keydown', e => {{
     const id = mapa[+e.key - 1];
     activar(id, AG[id].papel, 'trabajando');
   }}
-  if (e.key.toLowerCase() === 's') simular();
+  if (e.key.toLowerCase() === 's') arrancarGuion();
   if (e.key === 'Escape') location.href = '/';
 }});
 
 sondeo();
 setInterval(sondeo, 1200);
-if (location.search.includes('sim')) setTimeout(simular, 500);
+if (location.search.includes('sim')) setTimeout(arrancarGuion, 600);
+if (location.search.includes('camina')) document.querySelector('.agente[data-id="bartender"]').classList.add('camina');
 
-// dentro del panel (modo «live»): fuera botones y cartel, que ya están abajo
 if (location.search.includes('live')) {{
   $('controles').style.display = 'none';
   $('placa').style.display = 'none';
