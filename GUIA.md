@@ -13,6 +13,9 @@ retroiluminadas, lámparas de cúpula, mesas redondas, neón rojo— con los sei
 agentes trabajando dentro: el investigador, el bartender, el redactor, el
 ilustrador, el montador y el profesor.
 
+- **Al generar un carrusel, el panel se convierte en esta sala**: la pantalla completa
+  pasa a la escena del bar y abajo queda una barra con el cóctel, lo que está haciendo
+  el agente de turno, el cronómetro y los botones «Ver carrusel» / «Cerrar».
 - **No es un dibujo animado**: la página escucha `/api/ultimo`, que devuelve los
   eventos reales del panel. Cuando generas un carrusel, se ilumina el agente que
   toca y aparece una burbuja con lo que está haciendo («Montando el slide 3 de 3…»).

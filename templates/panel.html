@@ -347,6 +347,49 @@
     letter-spacing:.12em; text-transform:uppercase; cursor:pointer; margin:0 5px;
     transition:.2s}
   .finish button:hover{background:#241C12}
+
+  /* ── escenario a pantalla completa: la sala del bar ── */
+  #stage{position:fixed; inset:0; z-index:50; display:none; background:#0A0705}
+  #stage.on{display:block}
+  #stage iframe{position:absolute; inset:0; width:100%; height:100%; border:0; background:#0A0705}
+  #stage .bg{display:none}
+  #sbar{position:absolute; left:0; right:0; bottom:0; display:flex; align-items:center;
+    gap:20px; padding:16px 24px 14px; z-index:12; font-family:Consolas,monospace;
+    background:linear-gradient(180deg,rgba(6,8,6,0),rgba(6,8,6,.94) 55%)}
+  #sbar .lado{display:flex; flex-direction:column; gap:3px; min-width:0}
+  #sbar .lado.der{flex-direction:row; align-items:center; gap:12px; margin-left:auto}
+  #sbar b{font-family:Georgia,serif; font-size:17px; color:var(--gold-soft); letter-spacing:.04em}
+  #sbar span{font-size:11px; color:#9FB292; letter-spacing:.06em}
+  #sbar .msg{flex:1; font-size:11.5px; color:#DFF0D2; opacity:.92; text-align:center;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding:0 10px}
+  #sbar .timer{font-size:11px; color:var(--gold); letter-spacing:.08em}
+  #sbar button{font-family:Consolas,monospace; font-size:11px; letter-spacing:.08em;
+    background:rgba(18,24,18,.92); color:#DFF0D2; border:1.5px solid #56684A;
+    border-radius:5px; padding:8px 14px; cursor:pointer}
+  #sbar button:hover{border-color:var(--gold); color:#FFD98A}
+  #sbeam{position:absolute; left:0; right:0; bottom:0; height:3px;
+    background:rgba(198,160,91,.16); z-index:13}
+  #sbeam i{display:block; height:100%; width:2%;
+    background:linear-gradient(90deg,var(--gold),#FFE7B0);
+    box-shadow:0 0 12px rgba(240,180,90,.7); transition:width .4s}
+  #stage .prof{position:absolute; left:24px; bottom:86px; z-index:12; display:none;
+    background:rgba(10,14,10,.94); border:2px solid #4E5C44; border-radius:8px;
+    padding:14px 18px; max-width:330px; font-family:Consolas,monospace;
+    box-shadow:0 14px 40px rgba(0,0,0,.7)}
+  #stage .prof.on{display:block}
+  #stage .prof .nota{font-size:26px; color:var(--gold-soft)}
+  #stage .prof .nota em{font-size:12px; color:#8A9A80; font-style:normal}
+  #stage .prof .who{font-size:11px; letter-spacing:.16em; color:#E9B96E}
+  #stage .prof .lbl{font-size:10px; color:#8A9A80; letter-spacing:.06em}
+  #stage .prof .crit{margin:10px 0 8px; display:grid; gap:5px}
+  #stage .prof .crit .c{display:flex; align-items:center; gap:8px; font-size:10.5px;
+    color:#CBBFA0}
+  #stage .prof .crit .c span:first-child{width:104px; flex:none}
+  #stage .prof .crit .t{flex:1; height:5px; background:rgba(198,160,91,.18);
+    border-radius:3px; overflow:hidden}
+  #stage .prof .crit .t i{display:block; height:100%; width:0; background:var(--gold);
+    transition:width .7s}
+  #stage .prof .com{font-size:11px; color:#BFD3AE; line-height:1.5}
 </style>
 </head>
 <body>
@@ -451,80 +494,35 @@
   <div id="vcap"></div>
 </div>
 
-<!-- escenario de los agentes -->
+<!-- escenario: la sala de agentes del bar -->
 <div id="stage">
-  <div class="bg"></div>
+  <iframe id="scn" title="Sala de agentes" src="about:blank"></iframe>
   <div id="confetti"></div>
-  <div class="stagebox">
-    <div class="top">
-      <h2>Generando el carrusel de <b id="st-tema">…</b></h2>
+
+  <div id="sbar">
+    <div class="lado">
+      <b id="st-tema">…</b>
+      <span id="st-sub">Los agentes están trabajando</span>
+    </div>
+    <div class="msg" id="st-msg">Preparando el encargo…</div>
+    <div class="lado der">
       <span class="timer" id="st-timer">0,0 s</span>
+      <button id="st-open" style="display:none">Ver carrusel</button>
+      <button id="st-close">Cerrar</button>
     </div>
-    <div class="sub" id="st-sub">Los agentes están trabajando</div>
+  </div>
+  <div id="sbeam"><i id="st-fill"></i></div>
 
-    <div class="agents">
-      <div class="agent" data-stage="research">
-        <div class="ico">⌕</div>
-        <div class="nm">Investigador</div>
-        <div class="ds">carta, historia<br>y alérgenos</div>
-        <div class="st">en espera</div>
-      </div>
-      <div class="agent" data-stage="writing">
-        <div class="ico">✎</div>
-        <div class="nm">Redactor</div>
-        <div class="ds">títulos, textos<br>y pie de foto</div>
-        <div class="st">en espera</div>
-      </div>
-      <div class="agent" data-stage="images">
-        <div class="ico">◉</div>
-        <div class="nm">Ilustrador</div>
-        <div class="ds">una foto<br>por slide</div>
-        <div class="st">en espera</div>
-      </div>
-      <div class="agent" data-stage="layout">
-        <div class="ico">▤</div>
-        <div class="nm">Montador</div>
-        <div class="ds">tipografía, marca<br>y ZIP</div>
-        <div class="st">en espera</div>
-      </div>
-      <div class="agent" data-stage="review">
-        <div class="ico">★</div>
-        <div class="nm">Profesor</div>
-        <div class="ds">corrige<br>y pone nota</div>
-        <div class="st">en espera</div>
+  <div class="prof" id="st-prof">
+    <div class="top">
+      <div class="nota" id="prof-nota">—<em>/10</em></div>
+      <div>
+        <div class="who">Informe del profesor</div>
+        <div class="lbl" id="prof-lbl">Corrección automática</div>
       </div>
     </div>
-
-    <div class="beam" id="st-beam">
-      <div class="beam-fill" id="st-fill"><span class="beam-head"></span></div>
-      <i class="spark" style="left:18%"></i>
-      <i class="spark" style="left:41%; animation-delay:.5s"></i>
-      <i class="spark" style="left:64%; animation-delay:1s"></i>
-      <i class="spark" style="left:85%; animation-delay:1.4s"></i>
-    </div>
-
-    <div class="film" id="st-film"><span class="lb">Fotos</span></div>
-    <div class="console" id="st-console"></div>
-
-    <div class="prof" id="st-prof">
-      <div class="top">
-        <div class="nota" id="prof-nota">—<em>/10</em></div>
-        <div>
-          <div class="who">Informe del profesor</div>
-          <div class="lbl" id="prof-lbl">Corrección automática</div>
-        </div>
-      </div>
-      <div class="crit" id="prof-crit"></div>
-      <div class="com" id="prof-com"></div>
-    </div>
-
-    <div class="finish" id="st-finish">
-      <div class="ok">✓ Carrusel listo</div>
-      <div class="row">
-        <button id="st-open">Ver carrusel</button>
-        <button id="st-close">Cerrar</button>
-      </div>
-    </div>
+    <div class="crit" id="prof-crit"></div>
+    <div class="com" id="prof-com"></div>
   </div>
 </div>
 
@@ -679,21 +677,14 @@ function agenteDe(s) {
 function entrarEscenario(nombre) {
   $('st-tema').textContent = nombre;
   $('st-sub').textContent = NUM + ' slides · objetivo: ' + OBJ;
-  $('st-console').innerHTML = '';
+  $('st-msg').textContent = 'Preparando el encargo…';
   $('st-fill').style.width = '3%';
-  $('st-beam').classList.add('run');
-  $('st-finish').classList.remove('on');
   $('st-prof').classList.remove('on');
+  $('st-open').style.display = 'none';
   $('confetti').innerHTML = '';
 
-  // una casilla por slide: se van rellenando con las fotos reales
-  $('st-film').innerHTML = '<span class="lb">Fotos</span>' +
-    Array.from({ length: NUM }, (_, i) => `<div class="ph" data-i="${i + 1}"></div>`).join('');
-
-  document.querySelectorAll('#stage .agent').forEach(a => {
-    a.classList.remove('active', 'done');
-    a.querySelector('.st').textContent = 'en espera';
-  });
+  // la sala de agentes del bar, en vivo
+  $('scn').src = '/agentes?live=' + Date.now();
 
   stage.classList.add('on');
   t0 = Date.now();
@@ -705,60 +696,19 @@ function entrarEscenario(nombre) {
 
 function cerrarEscenario() {
   stage.classList.remove('on');
-  $('st-beam').classList.remove('run');
   clearInterval(timerInt);
-}
-
-/* pinta la foto n en su casilla (primero el bruto, luego el slide montado) */
-function marcarFoto(n, dir, final) {
-  const cell = document.querySelector(`#st-film .ph[data-i="${n}"]`);
-  if (!cell || !dir) return;
-  const num = String(n).padStart(2, '0');
-  const src = final
-    ? `/media/carrusel/${dir}/slide_${num}.jpg`
-    : `/media/carrusel/${dir}/.raw/raw_${num}.png`;
-  let img = cell.querySelector('img');
-  if (!img) { img = document.createElement('img'); cell.appendChild(img); }
-  if (img.getAttribute('src') === src) return;
-  img.onload = () => {
-    cell.classList.add('on');
-    cell.classList.remove('flash');
-    void cell.offsetWidth;   // reinicia la animación
-    cell.classList.add('flash');
-  };
-  img.src = src;
 }
 
 function aplicarEventos(events) {
   if (!events.length) return;
-  $('st-console').innerHTML = events.slice(-4).map(e => `<div>${e.msg}</div>`).join('');
-
   const u = events[events.length - 1];
   const st = u.stage;
 
+  // lo que está haciendo el agente que tiene el turno
+  $('st-msg').textContent = u.msg || '';
+
   const idx = ETAPAS.indexOf(st === 'done' ? 'review' : st);
   if (idx >= 0) $('st-fill').style.width = ((idx + 1) / ETAPAS.length) * 100 + '%';
-
-  const actual = agenteDe(st);
-  const posActual = AGENTES.indexOf(actual);
-
-  document.querySelectorAll('#stage .agent').forEach(a => {
-    const pos = AGENTES.indexOf(a.dataset.stage);
-    const listo = st === 'done' || pos < posActual;
-    const activo = pos === posActual && st !== 'done';
-    a.classList.toggle('done', listo);
-    a.classList.toggle('active', activo);
-
-    const et = a.querySelector('.st');
-    if (listo) et.textContent = 'listo';
-    else if (!activo) et.textContent = 'en espera';
-    else if (st === 'images' && u.slide) et.textContent = `foto ${u.slide} de ${u.total || NUM}`;
-    else if (st === 'layout' && u.slide) et.textContent = `slide ${u.slide} de ${u.total || NUM}`;
-    else if (st === 'review' && u.nota) et.textContent = `${u.nota}/10`;
-    else et.textContent = 'trabajando';
-  });
-
-  if ((st === 'images' || st === 'layout') && u.slide) marcarFoto(u.slide, u.dir, st === 'layout');
 }
 
 /* ───────── generar ───────── */
@@ -804,11 +754,8 @@ function seguir(job) {
       btn.disabled = false;
       clearInterval(timerInt);
       $('st-fill').style.width = '100%';
-      $('st-beam').classList.remove('run');
-      document.querySelectorAll('#stage .agent').forEach(a => {
-        a.classList.remove('active'); a.classList.add('done');
-        a.querySelector('.st').textContent = 'listo';
-      });
+      $('st-msg').textContent = 'Carrusel entregado';
+      $('st-open').style.display = '';
 
       const res = d.result;
       const nuevo = { tema: res.tema, slides: res.slides, caption: res.caption };
@@ -837,7 +784,6 @@ function seguir(job) {
       };
 
       $('st-close').onclick = () => { cerrarEscenario(); cargarGaleria(); };
-      $('st-finish').classList.add('on');
       // no se cierra solo: lo cierras tú para poder comentarlo
     }
 
@@ -896,6 +842,7 @@ $('histBtn').onclick = () => {
 
 /* arranque */
 pintar();
+if (location.search.includes('stage')) entrarEscenario('Negroni');
 cargarGaleria();
 </script>
 </body>
