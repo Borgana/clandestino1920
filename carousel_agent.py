@@ -667,7 +667,11 @@ def make_carousel(tema: str, objetivo: str = "vender", n_slides: int = 5,
     total = len(data["slides"])
     slides_files = []
 
-    # 2. ILUSTRADOR: una foto por slide (todas antes de montar, así se ven aparecer)
+    # 2. BARTENDER: prepara el cóctel y se lo pasa al ilustrador
+    log(f"El bartender prepara el «{data['tema']}» y se lo pasa al ilustrador…",
+        "bartender", total=total, dir=out_dir.name)
+
+    # 3. ILUSTRADOR: una foto por slide (todas antes de montar, así se ven aparecer)
     for i, slide in enumerate(data["slides"], start=1):
         log(f"Generando la foto {i} de {total}…", "images",
             total=total, dir=out_dir.name)

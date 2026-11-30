@@ -28,6 +28,9 @@ from carousel_agent import ASSETS, CARTA_PATH, OUT_ROOT, _cover, make_carousel, 
 
 ROOT = Path(__file__).parent
 app = Flask(__name__, template_folder="templates")
+# sin esto, si tocas una plantilla con el panel abierto te sigue sirviendo la vieja
+app.jinja_env.auto_reload = True
+app.config["TEMPLATES_AUTO_RELOAD"] = True
 
 JOBS: dict[str, dict] = {}
 LOCK = threading.Lock()
@@ -159,13 +162,39 @@ def api_generar():
     job_id = uuid.uuid4().hex[:8]
     with LOCK:
         JOBS[job_id] = {"status": "running", "log": [], "events": [],
-                        "result": None, "error": None}
+                        "result": None, "error": None,
+                        "tema": nombre, "objetivo": objetivo, "slides": slides}
 
     threading.Thread(
         target=_run_job, args=(job_id, nombre, objetivo, slides), daemon=True
     ).start()
 
     return jsonify({"job": job_id})
+
+
+@app.route("/agentes")
+def agentes():
+    return render_template("agentes.html")
+
+
+@app.route("/api/ultimo")
+def api_ultimo():
+    """Lo último que ha pasado en el panel, para que la sala de agentes se anime."""
+    with LOCK:
+        if not JOBS:
+            return jsonify({"job": None})
+        job_id = list(JOBS)[-1]
+        job = JOBS[job_id]
+        return jsonify({
+            "job": job_id,
+            "status": job["status"],
+            "events": job.get("events", []),
+            "result": job["result"],
+            "error": job["error"],
+            "tema": job.get("tema"),
+            "objetivo": job.get("objetivo"),
+            "slides": job.get("slides"),
+        })
 
 
 @app.route("/api/job/<job_id>")

@@ -12,6 +12,19 @@ Se abre solo en:  http://127.0.0.1:5000
 Para pararlo:     Ctrl+C
 
 
+--- 1b) LA SALA DE AGENTES (para proyectar) ---
+
+Con el panel ya arrancado, abre en otra pestaña:
+
+http://127.0.0.1:5000/agentes
+
+· Botón «▶ Simular turno» o tecla S → los seis agentes trabajan en bucle.
+· Teclas 1-6 → iluminas un agente concreto.
+· Atajo para la demo:  http://127.0.0.1:5000/agentes?sim=1  (arranca sola)
+· Si generas un carrusel desde el panel, la sala se anima sola con el
+  agente que toque. Esc o el botón «Volver» te devuelve al panel.
+
+
 --- 2) PUBLICAR LOS CAMBIOS (GitHub + Vercel) ---
 
 cd C:\Proyectos\Clandestino1920

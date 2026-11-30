@@ -4,6 +4,33 @@ Guía de uso. Léela de arriba abajo la primera vez.
 
 ---
 
+## La sala de agentes (la escena que se proyecta)
+
+Además del panel, el sistema tiene una segunda pantalla: **`/agentes`**.
+
+Es un speakeasy de 1920 dibujado en isométrico —barra larga, botellas
+retroiluminadas, lámparas de cúpula, mesas redondas, neón rojo— con los seis
+agentes trabajando dentro: el investigador, el bartender, el redactor, el
+ilustrador, el montador y el profesor.
+
+- **No es un dibujo animado**: la página escucha `/api/ultimo`, que devuelve los
+  eventos reales del panel. Cuando generas un carrusel, se ilumina el agente que
+  toca y aparece una burbuja con lo que está haciendo («Montando el slide 3 de 3…»).
+- **Botón «▶ Simular turno»** (o la tecla `S`): recorre a los seis agentes sin
+  generar nada, por si quieres enseñar la escena sin esperar.
+- **Teclas 1–6**: iluminas un agente concreto. `Esc` vuelve al panel.
+- **`/agentes?sim=1`**: arranca la simulación sola al abrir. Ideal para proyectar.
+- Después de cada etapa, el profesor pone la nota sobre 10 en su pizarra.
+
+La escena se genera con `agentes_build.py` (SVG + CSS, sin imágenes externas):
+
+```powershell
+.\.venv\Scripts\python.exe agentes_build.py
+```
+
+Si quieres cambiar nombres, posiciones o el texto de los bocadillos, se toca ahí
+(en `AGENTS` y en `GUION`) y se vuelve a ejecutar.
+
 ## 1. Qué hace el sistema (en cristiano)
 
 ```
