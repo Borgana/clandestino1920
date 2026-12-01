@@ -153,32 +153,32 @@ def blackboard_svg(x, y, w=3.0, z0=30):
     tx, ty = iso(x + 0.10, y + 0.14, z0 + 92)
     criterios = [("VOZ DE MARCA", "8,5"), ("CLARIDAD", "9,0"), ("GANCHO", "8,0"),
                  ("PRECIO", "9,5"), ("CTA", "8,0")]
-    alto_fila = 14
+    alto_fila = 17
     filas = "".join(
         f'<g class="fila" style="--i:{i}">'
-        f'<text x="0" y="{i * alto_fila}" font-family="Consolas,monospace" font-size="5.4" '
-        f'letter-spacing=".3" fill="#CFE3C4" opacity=".95">{nom}</text>'
-        f'<text x="86" y="{i * alto_fila}" text-anchor="end" font-family="Consolas,monospace" '
-        f'font-size="5.4" fill="#E9B96E">{nota}</text>'
-        f'<path d="M0,{i * alto_fila + 3.5} L86,{i * alto_fila + 3.5}" stroke="#CFE3C4" '
-        f'stroke-width=".35" opacity=".22"/></g>'
+        f'<text x="0" y="{i * alto_fila}" font-family="Consolas,monospace" font-size="7.4" '
+        f'letter-spacing=".4" fill="#CFE3C4" opacity=".95">{nom}</text>'
+        f'<text x="112" y="{i * alto_fila}" text-anchor="end" font-family="Consolas,monospace" '
+        f'font-size="7.4" fill="#E9B96E">{nota}</text>'
+        f'<path d="M0,{i * alto_fila + 4.5} L112,{i * alto_fila + 4.5}" stroke="#CFE3C4" '
+        f'stroke-width=".4" opacity=".22"/></g>'
         for i, (nom, nota) in enumerate(criterios))
 
     y_fin = len(criterios) * alto_fila
     return (out[0] + "".join(out[1:4]) +
             f'<g class="pizarra" transform="translate({tx:.0f},{ty:.0f}) skewY(26.565)">'
-            f'<text x="0" y="-7" font-family="Georgia,serif" font-size="6.5" '
-            f'letter-spacing="1.2" fill="#D9B25A">INFORME</text>'
+            f'<text x="0" y="-11" font-family="Georgia,serif" font-size="8" '
+            f'letter-spacing="1.4" fill="#D9B25A">INFORME</text>'
             f'{filas}'
             f'<g class="notafinal">'
-            f'<path d="M0,{y_fin + 2} L86,{y_fin + 2}" stroke="#CFE3C4" stroke-width=".7" '
+            f'<path d="M0,{y_fin + 3} L112,{y_fin + 3}" stroke="#CFE3C4" stroke-width=".8" '
             f'opacity=".5"/>'
-            f'<text x="0" y="{y_fin + 14}" font-family="Georgia,serif" font-size="7" '
-            f'letter-spacing=".5" fill="#FFD98A">NOTA</text>'
-            f'<text x="70" y="{y_fin + 15}" text-anchor="end" font-family="Georgia,serif" '
-            f'font-size="12" fill="#FFD98A">8,6</text>'
-            f'<text x="86" y="{y_fin + 15}" text-anchor="end" font-family="Georgia,serif" '
-            f'font-size="6.5" fill="#8FBF6E">/10</text></g></g>')
+            f'<text x="0" y="{y_fin + 18}" font-family="Georgia,serif" font-size="9" '
+            f'letter-spacing=".6" fill="#FFD98A">NOTA FINAL</text>'
+            f'<text x="96" y="{y_fin + 19}" text-anchor="end" font-family="Georgia,serif" '
+            f'font-size="15" fill="#FFD98A">8,6</text>'
+            f'<text x="112" y="{y_fin + 19}" text-anchor="end" font-family="Georgia,serif" '
+            f'font-size="8" fill="#8FBF6E">/10</text></g></g>')
 
 
 def lectern_svg(x, y):
@@ -232,12 +232,14 @@ def tool_camera(x, y):
     out.append(f'<circle cx="{cx + 26:.0f}" cy="{cy - 65:.0f}" r="8" fill="#14110D" '
                f'stroke="#C6A05B" stroke-width="2"/>')
     out.append(f'<circle cx="{cx + 26:.0f}" cy="{cy - 65:.0f}" r="3.5" fill="#7FA8B8"/>')
-    # foco del flash
+    # foco del flash: el fogonazo sale DELANTE del objetivo, no tapado por el cuerpo
     out.append(f'<rect x="{cx - 30:.0f}" y="{cy - 94:.0f}" width="20" height="14" rx="2" '
                f'fill="#D9D2C0"/>')
-    out.append(f'<g class="flash"><circle cx="{cx - 20:.0f}" cy="{cy - 87:.0f}" r="26" '
-               f'fill="url(#flashGrad)"/></g>')
     out.append(f'<circle cx="{cx - 20:.0f}" cy="{cy - 87:.0f}" r="4.5" fill="#FFF6DC"/>')
+    out.append(f'<g class="flash">'
+               f'<circle cx="{cx + 30:.0f}" cy="{cy - 64:.0f}" r="48" fill="url(#flashGrad)"/>'
+               f'<circle cx="{cx + 30:.0f}" cy="{cy - 64:.0f}" r="14" fill="#FFFDF4"/>'
+               f'</g>')
     return "".join(out)
 
 
@@ -389,15 +391,18 @@ def persona(scale=4.0, flip=False, hat="fedora", coat="#7A6440", coat_dark=None,
         R(2.6, 12, 4, 19, "h"); R(10, 12, 11.4, 19, "h")
         R(2.8, 19, 3.8, 20.4, "s"); R(10.2, 19, 11.2, 20.4, "s")
 
-    R(4.4, largo, 6.4, 24, "p"); R(7.6, largo, 9.6, 24, "p")
-    R(4.2, 24, 6.6, 25.6, "k"); R(7.4, 24, 9.8, 25.6, "k")
-
     cuerpo = _rects(capas, scale)
+    # las piernas van aparte para poder animar el paso
+    izq = _rects([(4.4, largo, 6.4, 24, c["p"]), (4.2, 24, 6.6, 25.6, c["k"])], scale)
+    der = _rects([(7.6, largo, 9.6, 24, c["p"]), (7.4, 24, 9.8, 25.6, c["k"])], scale)
+
     w, h = 14 * scale, 26 * scale
     tx = f"translate({-w / 2:.0f},{-h:.0f})"
     if flip:
         tx = f"translate({w / 2:.0f},{-h:.0f}) scale(-1,1)"
-    return f'<g transform="{tx}">{cuerpo}</g>'
+    return (f'<g transform="{tx}"><g class="figura">{cuerpo}'
+            f'<g class="piernas"><g class="pierna izq">{izq}</g>'
+            f'<g class="pierna der">{der}</g></g></g></g>')
 
 
 # ─────────────────────────── agentes ─────────────────────────────
@@ -407,7 +412,7 @@ AGENTS = [
          papel="Lee la carta y busca la historia de cada cóctel.",
          p=dict(hat="trench", coat="#7A6440", coat_dark="#4E3E24", trousers="#2E2A22",
                 accent="#8E2B2B", long_coat=True)),
-    dict(id="bartender", nombre="EL BARTENDER", x=3.45, y=1.10, flip=False,
+    dict(id="bartender", nombre="EL BARTENDER", x=6.05, y=1.35, flip=False,
          etiqueta=150,
          papel="Prepara el cóctel y lo deja en la mesa del ilustrador.",
          p=dict(hat="hair", coat="#7A2B2B", coat_dark="#4A1414", trousers="#1A1510",
@@ -450,20 +455,27 @@ def agents_svg():
     piezas, anclas = [], []
     for a in AGENTS:
         sx, sy = iso(a["x"], a["y"], 0)
-        # el camarero necesita saber cuánto tiene que andar hasta la mesa del ilustrador
-        estilo = ""
+        interior = (
+            '<g class="mover">'
+            '<ellipse class="sombra" cx="0" cy="0" rx="19" ry="9" fill="#000" opacity=".42"/>'
+            f'<g class="cuerpo">{persona(4.7, a["flip"], **a["p"])}</g>'
+            '<g class="aura"><ellipse cx="0" cy="-40" rx="36" ry="52" fill="#F0B45A" '
+            'opacity="0"/></g></g>')
+
+        piezas.append((depth(a["x"], a["y"]),
+                       f'<g class="agente" data-id="{a["id"]}" '
+                       f'transform="translate({sx:.0f},{sy:.0f})">{interior}</g>'))
+
+        # el camarero necesita un doble que ande por delante del mostrador
         if a["id"] == "bartender":
             mdx = iso(5.55, 7.30)[0] - sx
             mdy = iso(5.55, 7.30)[1] - sy
-            estilo = f' style="--dx:{mdx:.0f}px;--dy:{mdy:.0f}px"'
-        piezas.append((depth(a["x"], a["y"]),
-                       f'<g class="agente" data-id="{a["id"]}"{estilo} '
-                       f'transform="translate({sx:.0f},{sy:.0f})">'
-                       f'<g class="mover">'
-                       f'<ellipse class="sombra" cx="0" cy="0" rx="19" ry="9" fill="#000" opacity=".42"/>'
-                       f'<g class="cuerpo">{persona(4.0, a["flip"], **a["p"])}</g>'
-                       f'<g class="aura"><ellipse cx="0" cy="-40" rx="36" ry="52" fill="#F0B45A" '
-                       f'opacity="0"/></g></g></g>'))
+            piezas.append((999,
+                           f'<g class="agente espejo" data-id="bartender" '
+                           f'style="--dx:{mdx:.0f}px;--dy:{mdy:.0f}px" '
+                           f'transform="translate({sx:.0f},{sy:.0f})">'
+                           f'<g class="mover">{interior.split(">", 1)[1]}</g></g>'))
+
         piezas.append((depth(a["x"], a["y"]) + 0.01,
                        f'<g class="prop" data-id="{a["id"]}">{PROPS[a["id"]](a["x"], a["y"])}</g>'))
         anclas.append(dict(id=a["id"], sx=sx, sy=sy, etiqueta=a["etiqueta"],
@@ -548,17 +560,23 @@ def neons_svg() -> str:
     )
 
 
-def bar_svg() -> str:
+def bar_svg():
+    """Devuelve (mueble de atrás, mostrador) por separado: van a distinta profundidad."""
     bx, by, bw, bd = 1.4, 1.50, 6.4, 1.05
-    out = [box(1.9, 0.10, 5.6, 0.34, 84, "#4A2E1E"),
-           shelf_bar_svg(1.9, 0.10, 5.6, d=0.34, alto=104, z0=84)]
-    out.append(box(bx, by, bw, bd, 52, "#6B3A22"))
+
+    atras = [box(1.9, 0.10, 3.7, 0.34, 84, "#4A2E1E"),
+             shelf_bar_svg(1.9, 0.10, 3.7, d=0.34, alto=104, z0=84),
+             box(5.6, 0.10, 2.2, 0.34, 84, "#3E2416"),
+             box(5.6, 0.10, 2.2, 0.34, 30, "#3A2416", z0=84)]
+
+    out = []
+    out.append(box(bx, by, bw, bd, 32, "#6B3A22"))
     for i in range(int(bw / 0.34)):
-        out.append(box(bx + 0.08 + i * 0.34, by + bd - 0.02, 0.20, 0.04, 44, "#5A2E1A", z0=4))
-    out.append(box(bx - 0.06, by - 0.06, bw + 0.12, bd + 0.12, 8, "#7A4629", z0=52,
+        out.append(box(bx + 0.08 + i * 0.34, by + bd - 0.02, 0.20, 0.04, 24, "#5A2E1A", z0=4))
+    out.append(box(bx - 0.06, by - 0.06, bw + 0.12, bd + 0.12, 8, "#7A4629", z0=32,
                    top="#A8643A", right="#57301C"))
-    out.append(poly([iso(bx - 0.06, by + bd + 0.06, 61), iso(bx + bw + 0.06, by + bd + 0.06, 61),
-                     iso(bx + bw + 0.06, by + bd + 0.06, 58), iso(bx - 0.06, by + bd + 0.06, 58)],
+    out.append(poly([iso(bx - 0.06, by + bd + 0.06, 40), iso(bx + bw + 0.06, by + bd + 0.06, 40),
+                     iso(bx + bw + 0.06, by + bd + 0.06, 37), iso(bx - 0.06, by + bd + 0.06, 37)],
                     "#C6A05B"))
     r0, r1 = iso(bx + 0.2, by + bd + 0.32, 10), iso(bx + bw - 0.2, by + bd + 0.32, 10)
     out.append(f'<path d="M{r0[0]:.0f},{r0[1]:.0f} L{r1[0]:.0f},{r1[1]:.0f}" stroke="#D8B26A" '
@@ -574,7 +592,7 @@ def bar_svg() -> str:
         out.append(f'<path d="M{cxp - 5:.0f},{cyp - 6:.0f} L{cxp + 5:.0f},{cyp - 6:.0f} '
                    f'L{cxp + 3:.0f},{cyp - 20:.0f} L{cxp - 3:.0f},{cyp - 20:.0f} Z" '
                    f'fill="#DFE8EA" opacity=".45"/>')
-    return "".join(out)
+    return "".join(atras), "".join(out)
 
 
 def lamp_svg(x, y, z=196) -> str:
@@ -617,7 +635,9 @@ def scene_svg():
     objs = [(0, floor_svg()), (0, rug_svg()), (0.1, despacho_svg())]
     piezas, anclas = agents_svg()
 
-    objs.append((depth(1.4, 1.95) + 8, bar_svg()))          # la barra tapa al camarero
+    atras_bar, mostrador = bar_svg()
+    objs.append((2.0, atras_bar))          # estantería: detrás de todos
+    objs.append((10.4, mostrador))         # mostrador: tapa al camarero hasta el pecho
     objs.append((depth(2.0, 2.9), stool_svg(2.0, 2.95) + stool_svg(3.2, 2.95)
                  + stool_svg(4.4, 2.95)))
     # mesa del investigador, delante de él
@@ -639,7 +659,7 @@ def scene_svg():
     objs.append((depth(10.6, 8.6), table_svg(10.9, 8.9, 0.58) + chair_svg(10.2, 9.5)))
     objs.append((depth(10.2, 3.2), tool_gramophone(10.4, 3.4)))
     # despacho del profesor: pizarra con criterios y atril
-    objs.append((depth(12.9, 0.2), blackboard_svg(12.95, 0.12, 3.0, z0=24)))
+    objs.append((depth(12.9, 0.2), blackboard_svg(12.45, 0.12, 3.3, z0=24)))
     objs.append((depth(13.3, 3.0), lectern_svg(13.4, 3.05)))
     objs.append((0.05, frame_svg()))
     objs.extend(piezas)
@@ -694,20 +714,33 @@ def build() -> None:
   .et.activa .estado::before{{content:'▸ '}}
   @keyframes parp{{50%{{opacity:.35}}}}
 
-  .agente .cuerpo{{animation:resp 3.2s ease-in-out infinite;transform-origin:bottom center}}
-  @keyframes resp{{0%,100%{{transform:translateY(0)}}50%{{transform:translateY(-1.6px)}}}}
-  .agente.activa .cuerpo{{animation:trabaja .46s steps(2,end) infinite}}
-  @keyframes trabaja{{0%{{transform:translateY(0)}}50%{{transform:translateY(-2.6px)}}100%{{transform:translateY(0)}}}}
+  /* quieto: respira sin despegar los pies del suelo */
+  .agente .figura{{animation:resp 3.6s ease-in-out infinite;transform-origin:bottom center}}
+  @keyframes resp{{0%,100%{{transform:scaleY(1)}}50%{{transform:scaleY(1.012)}}}}
+  .agente.activa .figura{{animation:trabaja .5s ease-in-out infinite}}
+  @keyframes trabaja{{0%,100%{{transform:scaleY(1)}}50%{{transform:scaleY(.985)}}}}
   .agente.activa .aura ellipse{{opacity:.16;animation:aura 1.6s ease-in-out infinite}}
   @keyframes aura{{0%,100%{{opacity:.10}}50%{{opacity:.26}}}}
   .agente{{transition:filter .3s}}
   .agente.activa{{filter:drop-shadow(0 0 10px #F0B45A)}}
 
-  /* el camarero cruza la sala con la copa */
+  /* andar: las piernas dan el paso y el cuerpo cabecea */
+  .agente.andando .pierna.izq{{animation:paso .46s linear infinite;transform-origin:top center}}
+  .agente.andando .pierna.der{{animation:paso .46s linear infinite reverse;
+    transform-origin:top center}}
+  @keyframes paso{{0%{{transform:translate(0,0)}}25%{{transform:translate(-1.6px,-1.6px)}}
+    50%{{transform:translate(0,0)}}75%{{transform:translate(1.6px,-1.6px)}}100%{{transform:translate(0,0)}}}}
+  .agente.andando .figura{{animation:cabecea .46s ease-in-out infinite}}
+  @keyframes cabecea{{0%,100%{{transform:translateY(0)}}50%{{transform:translateY(-1.2px)}}}}
+
+  /* el camarero que sale de la barra: es la misma figura, dibujada encima de todo */
+  .espejo{{display:none}}
+  .espejo.sale{{display:block}}
+  .agente.oculto{{opacity:0}}
   .agente.camina .mover{{animation:camina 7s ease-in-out both}}
   @keyframes camina{{
     0%{{transform:translate(0,0)}}
-    18%{{transform:translate(calc(var(--dx) * .55),calc(var(--dy) * .55))}}
+    16%{{transform:translate(calc(var(--dx) * .55),calc(var(--dy) * .55))}}
     40%,62%{{transform:translate(var(--dx),var(--dy))}}
     84%{{transform:translate(calc(var(--dx) * .55),calc(var(--dy) * .55))}}
     100%{{transform:translate(0,0)}}}}
@@ -728,13 +761,17 @@ def build() -> None:
   @keyframes apila{{0%,100%{{transform:translateY(0)}}50%{{transform:translateY(-3px)}}}}
 
   /* pizarra del profesor */
-  .pizarra .fila, .pizarra .notafinal{{opacity:0; transition:opacity .4s}}
+  .pizarra .fila, .pizarra .notafinal{{opacity:.55; transition:opacity .4s}}
   .pizarra.activa .fila{{opacity:1; transition-delay:calc(var(--i) * .7s)}}
   .pizarra.activa .notafinal{{opacity:1; transition-delay:4.2s}}
 
   /* depuración: congela las animaciones a mitad para poder revisarlas (solo con ?t=1) */
-  body.dbg .agente[data-id="bartender"] .mover{{animation:camina 7s both;
+  body.dbg .espejo{{display:block}}
+  body.dbg .agente[data-id="bartender"]:not(.espejo){{opacity:0}}
+  body.dbg .espejo .mover{{animation:camina 7s both;
     animation-play-state:paused; animation-delay:-3.5s}}
+  body.dbg .espejo .pierna.izq{{animation:paso .46s linear infinite;
+    animation-play-state:paused; animation-delay:-.115s}}
   body.dbg .prop[data-id="ilustrador"] .flash circle{{animation:flasheo 1.6s infinite;
     animation-play-state:paused; animation-delay:-1.08s}}
   body.dbg .prop[data-id="redactor"] .carro{{animation:carro .42s infinite;
@@ -871,15 +908,23 @@ function ficha(id, texto, estado) {{
 }}
 
 function activar(id, mensaje, estado, paso) {{
-  document.querySelectorAll('.agente').forEach(g => g.classList.toggle('activa', g.dataset.id === id));
+  const andando = id === 'bartender' && (paso || '').includes('sirviendo');
+
+  document.querySelectorAll('.agente').forEach(g => {{
+    const espejo = g.classList.contains('espejo');
+    g.classList.toggle('activa', g.dataset.id === id);
+    g.classList.toggle('andando', espejo && andando);
+    g.classList.toggle('camina', espejo && andando);
+    g.classList.toggle('sale', espejo && andando);
+    // el de la barra se esconde mientras el doble cruza la sala
+    g.classList.toggle('oculto', !espejo && g.dataset.id === 'bartender' && andando);
+  }});
   document.querySelectorAll('.prop').forEach(g => g.classList.toggle('activa', g.dataset.id === id));
   document.querySelectorAll('.pizarra').forEach(g => g.classList.toggle('activa', id === 'profesor'));
-  document.querySelectorAll('.agente').forEach(g =>
-    g.classList.toggle('camina', id === 'bartender' && (paso || '').includes('sirviendo')));
+
   // mientras el camarero cruza la sala, su cartel se esconde (está en otro sitio)
   const etBart = document.querySelector('.et[data-id="bartender"]');
-  if (etBart) etBart.style.opacity =
-    (id === 'bartender' && (paso || '').includes('sirviendo')) ? '0' : '';
+  if (etBart) etBart.style.opacity = andando ? '0' : '';
 
   document.querySelectorAll('.et').forEach(e => {{
     const on = e.dataset.id === id;
@@ -989,16 +1034,23 @@ if (location.search.includes('t=1')) {{
     return _act.apply(null, a);
   }};
   setTimeout(() => {{
-    const b = document.querySelector('.agente[data-id="bartender"]');
-    const casa = b.getAttribute('transform');
-    const mov = getComputedStyle(b.querySelector('.mover')).transform;
+    const esp = document.querySelector('.espejo');
     const fl = getComputedStyle(document.querySelector('.prop[data-id="ilustrador"] .flash circle')).opacity;
-    const pz = getComputedStyle(document.querySelector('.pizarra .fila')).opacity;
+    const pz = getComputedStyle(document.querySelector('.pizarra .fila text'));
     const cr = getComputedStyle(document.querySelector('.prop[data-id="redactor"] .carro')).transform;
-    console.log('PRUEBA-BART casa=' + casa + ' mover=' + mov);
+    console.log('PRUEBA-CAMARERO mover=' + getComputedStyle(esp.querySelector('.mover')).transform
+                + ' visible=' + getComputedStyle(esp).display);
+    console.log('PRUEBA-PIERNA izq=' + getComputedStyle(esp.querySelector('.pierna.izq')).transform);
     console.log('PRUEBA-FLASH opacidad=' + fl);
-    console.log('PRUEBA-PIZARRA opacidad=' + pz);
+    console.log('PRUEBA-PIZARRA fuente=' + pz.fontSize + ' opacidad=' + pz.opacity);
     console.log('PRUEBA-CARRO transform=' + cr);
+    const gb = document.querySelector('.agente[data-id="bartender"]:not(.espejo)');
+    let n = gb.nextElementSibling, sig = [];
+    for (let i = 0; i < 4 && n; i++) {{
+      sig.push((n.getAttribute('class') || n.tagName) + '[' + (n.childElementCount) + ']');
+      n = n.nextElementSibling;
+    }}
+    console.log('PRUEBA-DESPUES ' + sig.join(' | '));
   }}, 900);
 }}
 
