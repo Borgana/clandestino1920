@@ -60,7 +60,8 @@ def box(x, y, w, d, h, color, z0=0.0, top=None, right=None):
 
 
 def depth(x, y):
-    return x + y
+    """Profundidad de dibujo: manda la Y (lo que está más adelante tapa)."""
+    return y + x * 0.001
 
 
 # ─────────────────────────── muebles ─────────────────────────────
@@ -417,7 +418,7 @@ AGENTS = [
          papel="Prepara el cóctel y lo deja en la mesa del ilustrador.",
          p=dict(hat="hair", coat="#7A2B2B", coat_dark="#4A1414", trousers="#1A1510",
                 accent="#C6A05B", apron="#EDE3CC", bowtie=True, sleeves=True)),
-    dict(id="redactor", nombre="EL REDACTOR", x=9.55, y=4.62, flip=False,
+    dict(id="redactor", nombre="EL REDACTOR", x=9.55, y=0.95, flip=False,
          etiqueta=150,
          papel="Escribe los textos de cada slide y el pie bilingüe.",
          p=dict(hat="fedora", coat="#39414A", coat_dark="#232A32", trousers="#231E18",
@@ -427,12 +428,12 @@ AGENTS = [
          papel="Fotografía el cóctel con la luz de tungsteno del local.",
          p=dict(hat="beret", coat="#6B5A32", coat_dark="#3E3418", trousers="#2A2418",
                 accent="#8E2B2B")),
-    dict(id="montador", nombre="EL MONTADOR", x=12.95, y=4.70, flip=False,
+    dict(id="montador", nombre="EL MONTADOR", x=11.45, y=0.95, flip=False,
          etiqueta=150,
          papel="Monta los slides, la tipografía y el ZIP.",
          p=dict(hat="cap", coat="#41304A", coat_dark="#281D30", trousers="#241C1A",
                 accent="#C6A05B", apron="#3A352E")),
-    dict(id="profesor", nombre="EL PROFESOR", x=13.95, y=2.55, flip=True,
+    dict(id="profesor", nombre="EL PROFESOR", x=14.30, y=2.30, flip=True,
          etiqueta=214,
          papel="Corrige el carrusel y escribe las notas en la pizarra.",
          p=dict(hat="cap", coat="#4A4438", coat_dark="#2C2820", trousers="#2A2620",
@@ -468,11 +469,20 @@ def agents_svg():
 
         # el camarero necesita un doble que ande por delante del mostrador
         if a["id"] == "bartender":
-            mdx = iso(5.55, 7.30)[0] - sx
-            mdy = iso(5.55, 7.30)[1] - sy
+            # rodea la barra por el extremo derecho en vez de atravesarla
+            p1 = (8.75, 1.35)      # sale por el lado de la barra
+            p2 = (8.75, 7.55)      # baja por el pasillo
+            p3 = (5.95, 7.55)      # llega a la mesa del ilustrador
+            def desp(p):
+                return iso(p[0], p[1])[0] - sx, iso(p[0], p[1])[1] - sy
+            ax, ay = desp(p1)
+            bx, by = desp(p2)
+            cx2, cy2 = desp(p3)
             piezas.append((999,
                            f'<g class="agente espejo" data-id="bartender" '
-                           f'style="--dx:{mdx:.0f}px;--dy:{mdy:.0f}px" '
+                           f'style="--ax:{ax:.0f}px;--ay:{ay:.0f}px;'
+                           f'--bx:{bx:.0f}px;--by:{by:.0f}px;'
+                           f'--cx:{cx2:.0f}px;--cy:{cy2:.0f}px" '
                            f'transform="translate({sx:.0f},{sy:.0f})">'
                            f'<g class="mover">{interior.split(">", 1)[1]}</g></g>'))
 
@@ -622,22 +632,66 @@ def frame_svg() -> str:
 
 
 def rug_svg() -> str:
-    a, b = iso(4.4, 5.2), iso(9.6, 5.2)
-    c, d = iso(9.6, 9.4), iso(4.4, 9.4)
+    a, b = iso(4.9, 5.6), iso(9.2, 5.6)
+    c, d = iso(9.2, 9.2), iso(4.9, 9.2)
     return (poly([a, b, c, d], "#3A1418", opacity=0.85)
-            + poly([iso(4.7, 5.5), iso(9.3, 5.5), iso(9.3, 9.1), iso(4.7, 9.1)],
+            + poly([iso(5.2, 5.9), iso(8.9, 5.9), iso(8.9, 8.9), iso(5.2, 8.9)],
                    "#4A1A1E", opacity=0.8)
-            + poly([iso(5.1, 5.9), iso(8.9, 5.9), iso(8.9, 8.7), iso(5.1, 8.7)],
+            + poly([iso(5.6, 6.3), iso(8.5, 6.3), iso(8.5, 8.5), iso(5.6, 8.5)],
                    "#571F24", opacity=0.5))
 
 
+def sala_edicion_svg() -> str:
+    """Sala de edición al fondo: suelo, mampara lateral y rótulo (sin pared delante)."""
+    x0, x1, y1 = 8.6, 12.5, 3.4
+    alto = 150
+    out = []
+    a, b = iso(x0, 0), iso(x1, 0)
+    c, d = iso(x1, y1), iso(x0, y1)
+    out.append(poly([a, b, c, d], "#3A2A1C"))
+    for i in range(8):
+        t = (i + 1) / 9
+        p1 = iso(x0, (y1) * t)
+        p2 = iso(x1, (y1) * t)
+        out.append(f'<path d="M{p1[0]:.0f},{p1[1]:.0f} L{p2[0]:.0f},{p2[1]:.0f}" '
+                   f'stroke="#2A1E14" stroke-width="1.3" opacity=".8"/>')
+    # mampara izquierda con hueco de paso (la derecha es el despacho)
+    for (ya, yb) in ((0.0, 1.1), (2.3, y1)):
+        out.append(box(x0, ya, 0.20, yb - ya, alto, "#4A2A20"))
+        out.append(poly([iso(x0, ya, alto), iso(x0 + 0.20, ya, alto),
+                         iso(x0 + 0.20, ya, alto - 6), iso(x0, ya, alto - 6)], "#8A6B3E"))
+    out.append(box(x0, 1.1, 0.20, 1.2, 44, "#4A2A20", z0=alto - 44))
+    # rótulo sobre la puerta
+    tx, ty = iso(x0 + 0.02, 0.55, alto - 22)
+    out.append(f'<g transform="translate({tx:.0f},{ty:.0f}) skewY(-26.565)">'
+               f'<rect x="-50" y="-11" width="100" height="16" fill="#1B120C" '
+               f'stroke="#8A6B3E" stroke-width="1"/>'
+               f'<text x="0" y="2" text-anchor="middle" font-family="Georgia,serif" font-size="8" '
+               f'letter-spacing="1.2" fill="#D9B25A">SALA DE EDICIÓN</text></g>')
+    return "".join(out)
+
+
+def piano_svg(x, y) -> str:
+    """Piano vertical arrimado a la pared: cuerpo, teclado y banqueta."""
+    out = [box(x, y, 1.7, 0.55, 62, "#2E2620")]
+    out.append(box(x + 0.04, y + 0.04, 1.6, 0.47, 5, "#3A2A20", z0=62))
+    out.append(box(x + 0.10, y + 0.30, 1.5, 0.22, 2, "#EFE6D2", z0=52))
+    out.append(box(x + 0.10, y + 0.30, 1.5, 0.22, 7, "#EFE6D2", z0=40))
+    for i in range(11):
+        out.append(box(x + 0.16 + i * 0.13, y + 0.32, 0.05, 0.10, 3, "#1A1510", z0=47))
+    out.append(box(x + 0.20, y + 0.72, 0.9, 0.30, 20, "#3A1518"))
+    out.append(box(x + 0.20, y + 0.72, 0.9, 0.30, 4, "#5C1F24", z0=20))
+    return "".join(out)
+
+
 def scene_svg():
-    objs = [(0, floor_svg()), (0, rug_svg()), (0.1, despacho_svg())]
+    objs = [(0, floor_svg()), (0, rug_svg()), (0.1, despacho_svg()),
+            (0.12, sala_edicion_svg())]
     piezas, anclas = agents_svg()
 
     atras_bar, mostrador = bar_svg()
-    objs.append((2.0, atras_bar))          # estantería: detrás de todos
-    objs.append((10.4, mostrador))         # mostrador: tapa al camarero hasta el pecho
+    objs.append((0.15, atras_bar))         # estantería: al fondo del todo
+    objs.append((2.56, mostrador))         # mostrador: tapa al camarero hasta el pecho
     objs.append((depth(2.0, 2.9), stool_svg(2.0, 2.95) + stool_svg(3.2, 2.95)
                  + stool_svg(4.4, 2.95)))
     # mesa del investigador, delante de él
@@ -646,18 +700,20 @@ def scene_svg():
     # mesa del ilustrador con la copa que deja el bartender
     objs.append((depth(5.1, 7.5), table_svg(5.15, 7.55, 0.52, tablero="#E8DCC0")
                  + tool_cocktail(5.15, 7.55, z0=26)))
-    objs.append((depth(8.6, 5.2), desk_svg(8.6, 5.2) + chair_svg(9.6, 6.15)))
-    objs.append((depth(12.0, 5.2), desk_svg(12.0, 5.2) + chair_svg(13.0, 6.15)))
-    objs.append((depth(15.1, 4.7), box(15.1, 4.7, 0.7, 0.7, 96, "#3E3A36")
-                 + box(15.15, 4.75, 0.6, 0.05, 20, "#4E4A44", z0=20)
-                 + box(15.15, 4.75, 0.6, 0.05, 20, "#4E4A44", z0=48)))
+    # rincón de tertulia del bar
+    objs.append((depth(7.3, 6.6), table_svg(7.55, 6.75, 0.56, tablero="#E8DCC0")
+                 + chair_svg(6.95, 7.45) + chair_svg(8.25, 7.45)))
+    objs.append((depth(7.9, 3.9), piano_svg(8.05, 3.95)))
     objs.append((depth(2.2, 8.9), box(2.2, 8.9, 0.8, 0.8, 52, "#5A3B22")
                  + box(2.18, 8.88, 0.84, 0.84, 4, "#3A3A38", z0=14)
                  + box(2.18, 8.88, 0.84, 0.84, 4, "#3A3A38", z0=40)))
-    objs.append((depth(7.4, 6.9), table_svg(7.7, 7.3, 0.58) + chair_svg(7.0, 7.9)
-                 + chair_svg(8.4, 7.9)))
-    objs.append((depth(10.6, 8.6), table_svg(10.9, 8.9, 0.58) + chair_svg(10.2, 9.5)))
-    objs.append((depth(10.2, 3.2), tool_gramophone(10.4, 3.4)))
+    objs.append((depth(2.0, 2.2), tool_gramophone(2.05, 2.20)))
+    # sala de edición: dos mesas de trabajo mirando al frente
+    objs.append((depth(9.0, 1.55), desk_svg(9.0, 1.55, 1.55, 0.9) + chair_svg(9.55, 2.55)))
+    objs.append((depth(10.9, 1.55), desk_svg(10.9, 1.55, 1.55, 0.9) + chair_svg(11.45, 2.55)))
+    objs.append((depth(12.05, 2.75), box(12.05, 2.75, 0.6, 0.55, 78, "#3E3A36")
+                 + box(12.10, 2.80, 0.5, 0.05, 16, "#4E4A44", z0=16)
+                 + box(12.10, 2.80, 0.5, 0.05, 16, "#4E4A44", z0=40)))
     # despacho del profesor: pizarra con criterios y atril
     objs.append((depth(12.9, 0.2), blackboard_svg(12.45, 0.12, 3.3, z0=24)))
     objs.append((depth(13.3, 3.0), lectern_svg(13.4, 3.05)))
@@ -666,8 +722,9 @@ def scene_svg():
 
     objs.sort(key=lambda t: t[0])
     cuerpo = "".join(s for _, s in objs)
-    luces = (lamp_svg(3.0, 2.4) + lamp_svg(6.2, 3.8) + lamp_svg(9.6, 3.2)
-             + lamp_svg(13.0, 3.4) + lamp_svg(4.9, 8.4) + lamp_svg(14.2, 1.0))
+    luces = (lamp_svg(3.0, 2.4) + lamp_svg(6.2, 3.8) + lamp_svg(7.6, 6.8)
+             + lamp_svg(11.6, 4.6) + lamp_svg(14.4, 4.6) + lamp_svg(4.9, 8.4)
+             + lamp_svg(14.2, 1.0))
     return cuerpo, anclas, luces
 
 
@@ -737,13 +794,12 @@ def build() -> None:
   .espejo{{display:none}}
   .espejo.sale{{display:block}}
   .agente.oculto{{opacity:0}}
-  .agente.camina .mover{{animation:camina 7s ease-in-out both}}
+  .agente.camina .mover{{animation:camina var(--dur,7s) ease-in-out both}}
   @keyframes camina{{
     0%{{transform:translate(0,0)}}
-    16%{{transform:translate(calc(var(--dx) * .55),calc(var(--dy) * .55))}}
-    40%,62%{{transform:translate(var(--dx),var(--dy))}}
-    84%{{transform:translate(calc(var(--dx) * .55),calc(var(--dy) * .55))}}
-    100%{{transform:translate(0,0)}}}}
+    16%{{transform:translate(var(--ax),var(--ay))}}
+    40%{{transform:translate(var(--bx),var(--by))}}
+    72%,100%{{transform:translate(var(--cx),var(--cy))}}}}
 
   /* flash de la cámara */
   .prop[data-id="ilustrador"] .flash circle{{opacity:0}}
@@ -778,11 +834,11 @@ def build() -> None:
     animation-play-state:paused; animation-delay:-.21s}}
   body.dbg .pizarra .fila, body.dbg .pizarra .notafinal{{opacity:1}}
 
-  #burbuja{{position:absolute;max-width:320px;padding:10px 14px;background:rgba(12,22,14,.94);
-    border:2px solid #6E8A5A;border-radius:10px;font-family:Consolas,monospace;font-size:11.5px;
-    line-height:1.45;color:#DFF0D2;opacity:0;transition:opacity .25s,transform .25s;
-    transform:translate(-50%,6px);pointer-events:none;z-index:9;
-    box-shadow:0 10px 26px rgba(0,0,0,.65)}}
+  #burbuja{{position:absolute;left:50%;bottom:96px;transform:translate(-50%,10px);
+    max-width:min(720px,84%);padding:10px 18px;background:rgba(10,18,12,.93);
+    border:2px solid #6E8A5A;border-radius:10px;font-family:Consolas,monospace;font-size:12px;
+    line-height:1.5;color:#DFF0D2;opacity:0;transition:opacity .25s,transform .25s;
+    pointer-events:none;z-index:9;box-shadow:0 10px 26px rgba(0,0,0,.65);text-align:center}}
   #burbuja.on{{opacity:1;transform:translate(-50%,0)}}
   #burbuja .cab{{color:#F0B45A;font-size:10.5px;letter-spacing:.6px;margin-bottom:4px}}
   #burbuja .puntos::after{{content:'▋';animation:cur .9s steps(2) infinite;color:#8FBF6E}}
@@ -894,7 +950,9 @@ const GUION = [
   ['profesor',     'Voz de marca 8,5 · Claridad 9 · Gancho 8 · Precio 9,5 · CTA 8.', 'corrigiendo'],
   ['profesor',     'Nota final: 8,6 sobre 10. Aprobado.', 'poniendo la nota'],
 ];
-const MS_TURNO = 7000;   // 7 segundos por agente, aunque por dentro vaya más rápido
+const MS_TURNO_MIN = 7000;   // mínimo por agente
+let MS_TURNO = 7000;         // se ajusta según cuántas fotos se han pedido
+let estadoJob = 'idle', esperando = false;
 
 const $ = id => document.getElementById(id);
 let activo = null, encargos = 0, ultimoEvento = -1;
@@ -916,6 +974,7 @@ function activar(id, mensaje, estado, paso) {{
     g.classList.toggle('andando', espejo && andando);
     g.classList.toggle('camina', espejo && andando);
     g.classList.toggle('sale', espejo && andando);
+    if (espejo && andando) g.style.setProperty('--dur', (MS_TURNO / 1000) + 's');
     // el de la barra se esconde mientras el doble cruza la sala
     g.classList.toggle('oculto', !espejo && g.dataset.id === 'bartender' && andando);
   }});
@@ -938,11 +997,6 @@ function activar(id, mensaje, estado, paso) {{
   const b = $('burbuja');
   if (id) {{
     const a = AG[id];
-    const sx = document.querySelector(`.et[data-id="${{id}}"]`);
-    const px = Math.min(parseFloat(sx.dataset.x) + 11, 68);
-    const py = Math.max(parseFloat(sx.dataset.y) - 4, 17);
-    b.style.left = px + '%';
-    b.style.top  = py + '%';
     $('b-cab').textContent = a.nombre;
     $('b-txt').textContent = mensaje || a.papel;
     b.classList.add('on');
@@ -952,25 +1006,38 @@ function activar(id, mensaje, estado, paso) {{
   ficha(id, mensaje, estado);
 }}
 
-/* ── el guion: cada paso dura 7 s ── */
-function arrancarGuion() {{
+/* ── el guion: cada agente tiene su turno, y el profesor espera si hace falta ── */
+function arrancarGuion(slides) {{
   clearTimeout(tGuion);
+  const estimado = (Number(slides) || 4) * 9500 + 18000;   // lo que suele tardar de verdad
+  MS_TURNO = Math.min(16000, Math.max(MS_TURNO_MIN, Math.round(estimado / GUION.length)));
   enGuion = true;
   iGuion = 0;
+  esperando = false;
   $('h-estado').textContent = 'trabajando';
   (function paso() {{
-    if (iGuion >= GUION.length) {{
-      enGuion = false;
-      activar(null);
-      $('h-estado').textContent = 'encargo entregado';
-      $('t-estado').textContent = 'COMPLETADO';
-      encargos++; $('t-encargos').textContent = encargos;
-      return;
-    }}
+    if (iGuion >= GUION.length) {{ cerrarGuion(); return; }}
     const [id, txt, est] = GUION[iGuion++];
     activar(id, txt, est, est);
     tGuion = setTimeout(paso, MS_TURNO);
   }})();
+}}
+
+function cerrarGuion() {{
+  // si el carrusel real todavía no está, el profesor se queda esperando en la pizarra
+  if (estadoJob !== 'ok') {{
+    esperando = true;
+    activar('profesor', 'El profesor espera el carrusel para poner la nota…', 'esperando');
+    tGuion = setTimeout(cerrarGuion, 2500);
+    return;
+  }}
+  esperando = false;
+  enGuion = false;
+  activar('profesor', 'Nota final: 8,6 sobre 10. Carrusel entregado.', 'poniendo la nota');
+  $('h-estado').textContent = 'encargo entregado';
+  $('t-estado').textContent = 'COMPLETADO';
+  encargos++; $('t-encargos').textContent = encargos;
+  setTimeout(() => activar(null), 5200);
 }}
 
 /* ── escucha al panel: arranca el guion cuando hay encargo nuevo ── */
@@ -978,11 +1045,12 @@ async function sondeo() {{
   try {{
     const r = await fetch('/api/ultimo', {{cache:'no-store'}});
     const d = await r.json();
+    estadoJob = d.status || 'idle';
     if (d.job && d.tema) $('h-tema').textContent = d.tema;
 
     if (d.job && d.job !== ultimoJob && d.status === 'running') {{
       ultimoJob = d.job;
-      arrancarGuion();
+      arrancarGuion(d.slides);
     }}
 
     // si el trabajo termina antes que el guion, el guion sigue (es el espectáculo)
