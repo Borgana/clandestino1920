@@ -65,6 +65,13 @@ def chrome_exe() -> str | None:
     return None
 
 
+def _slug(nombre: str) -> str:
+    import re
+    import unicodedata
+    sin = unicodedata.normalize("NFKD", nombre).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "_", sin.lower()).strip("_")
+
+
 def _b64(path: Path) -> str:
     datos = base64.b64encode(path.read_bytes()).decode()
     return f"data:image/jpeg;base64,{datos}"
@@ -98,18 +105,19 @@ def leer_carrusel(carpeta: Path) -> dict:
 
 
 # ───────────────────────── Remotion ─────────────────────────
-def montar_remotion(datos: dict, salida: Path, log=print) -> bool:
+def montar_remotion(datos: dict, salida: Path, log=print,
+                    composicion: str = "Reel", archivo_props: str = "props.json") -> bool:
     node, _ = raiz_node()
     cli = cli_remotion()
     if not node or not cli:
         log("⚠ Remotion no está instalado todavía (falta video/node_modules).")
         return False
 
-    props = VIDEO / "props.json"
+    props = VIDEO / archivo_props
     props.write_text(json.dumps(datos, ensure_ascii=False), encoding="utf-8")
     salida.parent.mkdir(parents=True, exist_ok=True)
 
-    partes = [f'"{node}"', f'"{cli}"', "render", "src/index.ts", "Reel", f'"{salida}"',
+    partes = [f'"{node}"', f'"{cli}"', "render", "src/index.ts", composicion, f'"{salida}"',
               f'--props="{props}"', "--codec=h264", "--concurrency=2", "--log=error"]
     chrome = chrome_exe()
     if chrome:
@@ -164,11 +172,34 @@ def montar_ffmpeg(datos: dict, salida: Path, log=print) -> bool:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="Carrusel → reel vertical")
-    ap.add_argument("carrusel", help="carpeta dentro de carruseles/")
+    ap.add_argument("carrusel", nargs="?", default="",
+                    help="carpeta dentro de carruseles/")
     ap.add_argument("--salida", default="", help="ruta del mp4")
+    ap.add_argument("--escena", default="",
+                    help="genera los fotogramas de vertido de un cóctel y monta el vídeo")
     ap.add_argument("--solo-props", action="store_true",
                     help="solo escribe video/props.json y sale (lo usa hacer_reel.cmd)")
     args = ap.parse_args()
+
+    # ── modo escena: tres fotogramas encadenados (copa → vertido → cóctel) ──
+    if args.escena:
+        from video_scene import generar_escena
+        print(f"🎬 Escena de vertido: «{args.escena}»")
+        rutas = generar_escena(args.escena)
+        datos = {"escena": [_b64(p) for p in rutas], "tema": args.escena,
+                 "marca": "CLANDESTINO 1920"}
+        if args.solo_props:
+            destino = VIDEO / "props_vertido.json"
+            destino.write_text(json.dumps(datos, ensure_ascii=False), encoding="utf-8")
+            print(f"props_vertido.json listo ({destino.stat().st_size // 1024} KB)")
+            return 0
+        salida = Path(args.salida) if args.salida else (
+            ROOT / "videos" / f"vertido_{_slug(args.escena)}.mp4")
+        if not montar_remotion(datos, salida, composicion="Vertido",
+                               archivo_props="props_vertido.json"):
+            return 1
+        print(f"✅ {salida}")
+        return 0
 
     carpeta = Path(args.carrusel)
     if not carpeta.is_absolute():
