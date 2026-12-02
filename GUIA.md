@@ -4,6 +4,23 @@ Guía de uso. Léela de arriba abajo la primera vez.
 
 ---
 
+## El séptimo agente: el cineasta (vídeo con Remotion)
+
+Además del carrusel de fotos, el sistema puede montar el **reel vertical** (1080×1920,
+30 fps) con las mismas fotos y textos.
+
+- El código del vídeo está en `video/` y es un proyecto **Remotion** (React): la
+  composición `Reel` en `video/src/Reel.tsx` hace el zoom lento de cada foto, los
+  rótulos, la intro con el nombre del cóctel y el cierre con el pie de foto.
+- `video_agent.py` coge una carpeta de `carruseles/`, prepara `video/props.json`
+  (con las fotos limpias en base64) y lanza el render.
+- Las fotos que usa son las **limpias** (`foto_XX.jpg`, sin rótulos), no los slides
+  montados: si usara los slides el texto saldría dos veces.
+- Para montarlo: `hacer_reel.cmd carruseles\<carpeta>` (Windows) o
+  `.venv/Scripts/python.exe video_agent.py carruseles\<carpeta>`.
+- Si Remotion fallara, `video_agent.py` intenta un montaje de reserva con **ffmpeg**
+  (ya instalado en el equipo, versión 9.0.1).
+
 ## La sala de agentes (la escena que se proyecta)
 
 Además del panel, el sistema tiene una segunda pantalla: **`/agentes`**.

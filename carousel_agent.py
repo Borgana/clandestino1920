@@ -681,6 +681,13 @@ def make_carousel(tema: str, objetivo: str = "vender", n_slides: int = 5,
                            detalle=IMAGEN_DETALLE.get(data.get("objetivo", "vender"), ""))
         except Exception as e:  # noqa: BLE001
             raise RuntimeError(mensaje_red(e, "la IA de imágenes (Google Gemini)")) from e
+        # copia limpia (sin rótulos): es la que usa el agente de vídeo
+        try:
+            from PIL import Image as _Img
+            limpia = out_dir / f"foto_{i:02d}.jpg"
+            _Img.open(raw).convert("RGB").save(limpia, "JPEG", quality=90)
+        except Exception:
+            pass
         log(f"Foto {i} lista", "images", slide=i, total=total, dir=out_dir.name)
 
     # 3. MONTADOR: tipografía, marca y numeración encima de cada foto

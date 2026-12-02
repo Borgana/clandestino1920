@@ -18,3 +18,7 @@ __pycache__/
 
 # logs de las pruebas de los .bat
 salida_*.txt
+video/node_modules/
+video/out/
+video/props.json
+carruseles/_reel_tmp/

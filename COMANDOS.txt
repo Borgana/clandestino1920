@@ -25,6 +25,17 @@ http://127.0.0.1:5000/agentes
   agente que toque. Esc o el botón «Volver» te devuelve al panel.
 
 
+
+--- 1c) HACER EL REEL DE UN CARRUSEL (Remotion) ---
+
+cd C:\Proyectos\Clandestino1920
+hacer_reel.cmd carruseles\negroni_20261202-113737
+
+Sale en:  videos\reel_negroni_20261202-113737.mp4   (1080x1920, 30 fps)
+
+· Tarda 2-3 minutos. No hace falta tocar nada más.
+· Si quieres ver la vista previa en el navegador:  cd video  y  npx remotion studio
+
 --- 2) PUBLICAR LOS CAMBIOS (GitHub + Vercel) ---
 
 cd C:\Proyectos\Clandestino1920
