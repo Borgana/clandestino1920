@@ -48,6 +48,17 @@ hacer_vertido.cmd "Dry Martini"
 · Si ya existen los fotogramas en videos\escenas\<cóctel>\ no los vuelve a generar.
 
 
+--- 1e) EL MISMO VÍDEO CON HYPERFRAMES ---
+
+cd C:\Proyectos\Clandestino1920
+hacer_vertido_hf.cmd
+
+· Renderiza hf\vertido (HTML + GSAP) y deja el MP4 en hf\vertido\renders\
+· Tarda ~2,5 min. No necesita cuenta ni clave.
+· Para editarlo a mano: abre hf\vertido\index.html, los tres fotogramas
+  están en hf\vertido\assets\
+
+
 --- 2) PUBLICAR LOS CAMBIOS (GitHub + Vercel) ---
 
 cd C:\Proyectos\Clandestino1920

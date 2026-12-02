@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1080, height=1920" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+      :root {
+        --gold: #e9b96e;
+        --cream: #fff8ec;
+        --font-display: Georgia, "Times New Roman", serif;
+        --font-mono: Consolas, "Courier New", monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1080px; height: 1920px; overflow: hidden; background: #0b0806; }
+      #root {
+        position: relative; width: 100%; height: 100%; overflow: hidden;
+        font-family: var(--font-display);
+      }
+      .frame {
+        position: absolute; inset: 0; background-size: cover; background-position: center;
+      }
+      #velo {
+        position: absolute; inset: 0; pointer-events: none;
+        background:
+          radial-gradient(ellipse at 50% 45%, rgba(0,0,0,0) 38%, rgba(0,0,0,.78) 100%),
+          linear-gradient(180deg, rgba(0,0,0,.45) 0%, rgba(0,0,0,0) 28%, rgba(0,0,0,.6) 100%);
+      }
+      #marca {
+        position: absolute; top: 92px; left: 0; right: 0; text-align: center;
+        font-family: var(--font-mono); font-size: 25px; letter-spacing: 8px; color: var(--gold);
+      }
+      #cierre { position: absolute; left: 68px; right: 68px; bottom: 250px; }
+      #raya { width: 84px; height: 4px; background: var(--gold); margin-bottom: 22px; }
+      #titulo { font-size: 92px; line-height: 1; color: var(--cream); }
+      #direccion {
+        margin-top: 18px; font-family: var(--font-mono); font-size: 20px;
+        letter-spacing: 6px; color: #cbbfa0;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="6.3"
+         data-width="1080" data-height="1920">
+      <div id="c1" class="clip frame" data-start="0" data-duration="2.1"
+           data-track-index="0" data-var-src="assets/kf_01.jpg"
+           style="background-image: url('assets/kf_01.jpg')"></div>
+      <div id="c2" class="clip frame" data-start="1.6" data-duration="2.2"
+           data-track-index="1" data-var-src="assets/kf_02.jpg"
+           style="background-image: url('assets/kf_02.jpg')"></div>
+      <div id="c3" class="clip frame" data-start="3.2" data-duration="3.1"
+           data-track-index="2" data-var-src="assets/kf_03.jpg"
+           style="background-image: url('assets/kf_03.jpg')"></div>
+      <div id="velo" class="clip" data-start="0" data-duration="6.3" data-track-index="3"></div>
+      <div id="marca" class="clip" data-start="0" data-duration="6.3" data-track-index="4">
+        CLANDESTINO 1920
+      </div>
+      <div id="cierre" class="clip" data-start="4.2" data-duration="2.1" data-track-index="5">
+        <div id="raya"></div>
+        <div id="titulo" data-var-text="tema">Dry Martini</div>
+        <div id="direccion">CALLE ZAMORA 66 · TE ESPERAMOS</div>
+      </div>
+    </div>
+
+    <script>
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#c1", { opacity: 0, scale: 1.03 },
+        { opacity: 1, scale: 1.075, duration: 2.1, ease: "none" }, 0);
+      tl.fromTo("#c2", { opacity: 0, scale: 1.03 },
+        { opacity: 1, scale: 1.075, duration: 2.2, ease: "none" }, 1.6);
+      tl.fromTo("#c3", { opacity: 0, scale: 1.03 },
+        { opacity: 1, scale: 1.075, duration: 3.1, ease: "none" }, 3.2);
+      tl.to("#c1", { opacity: 0, duration: 0.5, ease: "power1.in" }, 1.6);
+      tl.to("#c2", { opacity: 0, duration: 0.5, ease: "power1.in" }, 3.2);
+      tl.fromTo("#cierre", { opacity: 0, y: 26 },
+        { opacity: 1, y: 0, duration: 0.7, ease: "power3.out" }, 4.3);
+      tl.fromTo("#raya", { width: 0 }, { width: 84, duration: 0.8, ease: "power3.out" }, 4.3);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>
