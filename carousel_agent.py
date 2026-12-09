@@ -136,6 +136,23 @@ OBJETIVOS = {
 
 HASHTAGS_BASE = ["#clandestino1920", "#salamanca", "#callezamora66"]
 
+# Cada slide es un plano distinto: mismo cóctel, otro sitio, otra luz, otro ángulo.
+PLANOS = [
+    ("On the bar counter: hero close-up of the glass on the dark walnut, warm pendant lamp "
+     "directly above, brass rail and bottle shelf softly out of focus."),
+    ("Only the bartender's hands and forearms (rolled white shirt sleeve): mid-preparation, "
+     "pouring from the bottle or stirring with a bar spoon, the glass in frame, slight motion."),
+    ("On a SMALL ROUND TABLE in the lounge, NOT at the bar counter: the glass in the foreground, "
+     "a lit candle and a velvet chair behind, deeper shadows, quieter candle-like light."),
+    ("Macro detail, very close: the ice cubes, the garnish and the condensation on the glass, "
+     "water droplets, extremely shallow depth of field, dark background."),
+    ("Wider and darker, from a low angle: the glass alone with the backlit bottle shelf and the "
+     "faint red neon far behind, lots of empty space around it, moody and cinematic."),
+    ("TRUE BIRD'S-EYE: the camera looks straight DOWN at the glass from above, the wooden "
+     "surface fills the whole frame, only the rim and the drink seen from the top, no horizon, "
+     "no background wall."),
+]
+
 # Cómo debe ser la foto según el objetivo (se añade al prompt de cada slide)
 IMAGEN_DETALLE = {
     "vender": ("Close-up of the cocktail on the bar counter, condensation, ice and garnish, "
@@ -188,8 +205,9 @@ Fotos sencillas y cercanas: el cóctel, la barra, una mesa, una lámpara, los po
 PROHIBIDO en la foto: planos generales del local, muebles inventados, carteles, letras,
 teléfonos, menús, logos, gente mirando a cámara. Si algo no sale en las fotos de
 referencia, no existe. Nada de barcos, mares, mapas ni metáforas literales. Sin texto.
-Cada plano DISTINTO del anterior —cambia de altura, distancia y ángulo— pero
-SIEMPRE el mismo cóctel: mismo vaso, mismo color de líquido y mismo garnish.
+El SITIO de cada foto lo decide el programa (barra, manos del barman, mesa, macro,
+ambiente, cenital), así que en prompt_imagen describe solo el detalle del cóctel
+y su ambiente; no repitas «en la barra» en todos.
 PROHIBIDO además: {prohibido}.
 
 Devuelve SOLO este JSON:
@@ -705,8 +723,12 @@ def make_carousel(tema: str, objetivo: str = "vender", n_slides: int = 5,
         raw = tmp_dir / f"raw_{i:02d}.png"
         try:
             refs = referencias_por_defecto() + ([hero] if hero.exists() else [])
+            # cada slide lleva su plano: así no salen todas en la barra
+            plano = PLANOS[(i - 1) % len(PLANOS)]
+            detalle_slide = slide.get("prompt_imagen", "")
             generate_image(
-                slide.get("prompt_imagen", data["tema"]), raw,
+                f"SCENE (this decides the location and the camera): {plano} "
+                f"Details of this slide: {detalle_slide}", raw,
                 refs=refs,
                 detalle=IMAGEN_DETALLE.get(data.get("objetivo", "vender"), "")
                         + (COHERENCIA if hero.exists() else ""))

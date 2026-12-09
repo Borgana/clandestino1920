@@ -4,6 +4,15 @@ Guía de uso. Léela de arriba abajo la primera vez.
 
 ---
 
+## Cómo se generan las fotos del carrusel
+
+- De 3 a **6 slides** (el máximo está limitado a 6).
+- Primero se genera `hero.jpg`: una foto patrón del cóctel con la receta real de la carta.
+- Cada slide se genera con ese `hero.jpg` como referencia, así el vaso, el color y el
+  garnish son siempre los mismos.
+- El **plano** lo decide el programa, no el modelo: barra, manos del barman, mesa con vela,
+  macro del hielo, ambiente oscuro y cenital. Son seis escenas distintas.
+
 ## Vídeo (idea para el futuro, fuera de la demo)
 
 Hay montado un agente de vídeo con Remotion y HyperFrames (`hacer_reel.cmd`,

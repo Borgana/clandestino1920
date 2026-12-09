@@ -157,7 +157,7 @@ def api_generar():
 
     objetivo = body.get("objetivo") or "vender"
     slides = int(body.get("slides") or 5)
-    slides = max(3, min(10, slides))
+    slides = max(3, min(6, slides))
 
     job_id = uuid.uuid4().hex[:8]
     with LOCK:
