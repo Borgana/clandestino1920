@@ -367,7 +367,12 @@ def build_carousel(tema: str, objetivo: str = "vender", n_slides: int = 5,
                    progress=None) -> dict:
     """Devuelve la estructura del carrusel (slides + pie de foto bilingüe)."""
 
+    t0 = time.time()
+    medir = bool(os.environ.get("CLANDESTINO_TIMING"))
+
     def log(msg: str, stage: str | None = None, **extra):
+        if medir:
+            msg = f"[{time.time() - t0:5.1f}s] {msg}"
         if progress:
             progress(msg, stage, **extra)
         else:
@@ -433,6 +438,23 @@ def build_carousel(tema: str, objetivo: str = "vender", n_slides: int = 5,
     slides = data.get("slides") or []
     if not slides:
         raise RuntimeError("El LLM no devolvió slides")
+
+    # al modelo se le escapan slides a veces: se le reclaman antes de seguir
+    if len(slides) < n_slides:
+        log(f"Ha devuelto {len(slides)} de {n_slides} slides; le pido los que faltan…",
+            "writing")
+        correccion = (
+            prompt
+            + f"\n\nTu respuesta anterior solo tenía {len(slides)} slides. "
+              f"Devuelve el JSON COMPLETO con EXACTAMENTE {n_slides} slides."
+        )
+        try:
+            data2 = _llm_json(sistema, correccion, max_tokens=2400)
+            if len(data2.get("slides") or []) > len(slides):
+                data = data2
+                slides = data["slides"]
+        except Exception:
+            pass  # si falla, se sigue con los que haya
 
     caption_es = (data.get("caption_es") or data.get("caption") or "").strip()
     caption_en = (data.get("caption_en") or "").strip()
@@ -665,11 +687,16 @@ def make_carousel(tema: str, objetivo: str = "vender", n_slides: int = 5,
     `progress` recibe (mensaje, etapa, **datos). Las etapas son las que se ven
     en el panel: research, writing, images, layout, export, done.
     """
+    t0 = time.time()
+    medir = bool(os.environ.get("CLANDESTINO_TIMING"))
+
     def log(msg: str, stage: str | None = None, **extra):
+        if medir:
+            msg = f"[{time.time() - t0:5.1f}s] {msg}"
         if progress:
             progress(msg, stage, **extra)
         else:
-            print(msg)
+            print(msg, flush=True)
 
     _limpiar_raw_antiguos()
 
@@ -716,32 +743,51 @@ def make_carousel(tema: str, objetivo: str = "vender", n_slides: int = 5,
         "Each slide is a different shot of that same glass."
     )
 
-    # 4. una foto por slide (todas antes de montar, así se ven aparecer)
-    for i, slide in enumerate(data["slides"], start=1):
-        log(f"Generando la foto {i} de {total}…", "images",
-            total=total, dir=out_dir.name)
+    # 4. una foto por slide, en paralelo (2 a la vez: más rápido y sin agotar la cuota)
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+
+    log(f"Generando {total} fotos…", "images", total=total, dir=out_dir.name)
+
+    def una_foto(i: int, slide: dict) -> int:
         raw = tmp_dir / f"raw_{i:02d}.png"
-        try:
-            refs = referencias_por_defecto() + ([hero] if hero.exists() else [])
-            # cada slide lleva su plano: así no salen todas en la barra
-            plano = PLANOS[(i - 1) % len(PLANOS)]
-            detalle_slide = slide.get("prompt_imagen", "")
-            generate_image(
-                f"SCENE (this decides the location and the camera): {plano} "
-                f"Details of this slide: {detalle_slide}", raw,
-                refs=refs,
-                detalle=IMAGEN_DETALLE.get(data.get("objetivo", "vender"), "")
-                        + (COHERENCIA if hero.exists() else ""))
-        except Exception as e:  # noqa: BLE001
-            raise RuntimeError(mensaje_red(e, "la IA de imágenes (Google Gemini)")) from e
-        # copia limpia (sin rótulos): es la que usa el agente de vídeo
+        # el slide 1 es el plano de barra y la foto patrón ya es exactamente eso:
+        # se reaprovecha y nos ahorramos una llamada (y ~13 s)
+        if i == 1 and hero.exists() and total > 1:
+            from PIL import Image as _Img
+            tmp_dir.mkdir(parents=True, exist_ok=True)
+            _Img.open(hero).convert("RGB").save(raw, "PNG")
+        else:
+            generar_foto(i, slide, raw)
+
         try:
             from PIL import Image as _Img
             limpia = out_dir / f"foto_{i:02d}.jpg"
             _Img.open(raw).convert("RGB").save(limpia, "JPEG", quality=90)
         except Exception:
             pass
-        log(f"Foto {i} lista", "images", slide=i, total=total, dir=out_dir.name)
+        return i
+
+    def generar_foto(i: int, slide: dict, raw: Path) -> None:
+        refs = referencias_por_defecto() + ([hero] if hero.exists() else [])
+        plano = PLANOS[(i - 1) % len(PLANOS)]
+        detalle_slide = slide.get("prompt_imagen", "")
+        generate_image(
+            f"SCENE (this decides the location and the camera): {plano} "
+            f"Details of this slide: {detalle_slide}", raw,
+            refs=refs,
+            detalle=IMAGEN_DETALLE.get(data.get("objetivo", "vender"), "")
+                    + (COHERENCIA if hero.exists() else ""))
+
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        futuros = [pool.submit(una_foto, i, sl)
+                   for i, sl in enumerate(data["slides"], start=1)]
+        for fut in as_completed(futuros):
+            try:
+                n_listo = fut.result()
+            except Exception as e:  # noqa: BLE001
+                raise RuntimeError(mensaje_red(e, "la IA de imágenes (Google Gemini)")) from e
+            log(f"Foto {n_listo} lista", "images", slide=n_listo,
+                total=total, dir=out_dir.name)
 
     # 3. MONTADOR: tipografía, marca y numeración encima de cada foto
     for i, slide in enumerate(data["slides"], start=1):
