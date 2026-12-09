@@ -4,6 +4,12 @@ Guía de uso. Léela de arriba abajo la primera vez.
 
 ---
 
+## Vídeo (idea para el futuro, fuera de la demo)
+
+Hay montado un agente de vídeo con Remotion y HyperFrames (`hacer_reel.cmd`,
+`hacer_vertido.cmd`, `hacer_vertido_hf.cmd`), pero **no forma parte de la
+presentación**: la demo que se enseña es el carrusel de fotos con los seis agentes.
+
 ## El séptimo agente: el cineasta (vídeo con Remotion)
 
 Además del carrusel de fotos, el sistema puede montar el **reel vertical** (1080×1920,

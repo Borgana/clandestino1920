@@ -1,0 +1,58 @@
+========================================
+ GRABAR LA DEMO EN VIDEO
+========================================
+
+--- 1) CON QUÉ GRABAR (Windows 11, ya instalado) ---
+
+Opción A · Herramienta de recorte (la más simple)
+  · Pulsa  Win + Shift + S
+  · En la barra de arriba elige el icono de VIDEO (el último, una camarita)
+  · "Nueva"  ->  arrastra para marcar la zona (solo la ventana del panel)
+  · Pulsa  Grabar   (o Enter).  Para parar: el cuadrado azul de la barra
+  · El MP4 se guarda en:  C:\Users\jorge\Videos\Capturas
+
+Opción B · Xbox Game Bar (graba la ventana activa, con micro si quieres)
+  · Pulsa  Win + G   ->  abre el panel de captura
+  · Botón de grabar (círculo)  o atajo  Win + Alt + R
+  · Se guarda en:  C:\Users\jorge\Videos\Capturas
+
+Consejo: sube la escala de Windows al 125 % antes de grabar si vas a
+enseñarlo en el móvil; el texto se lee mejor.
+
+
+--- 2) QUÉ GRABAR (guion de 90 segundos) ---
+
+Prepara DOS ventanas abiertas:
+  · Pestaña 1:  http://127.0.0.1:5000          (el panel)
+  · Pestaña 2:  http://127.0.0.1:5000/agentes?sim=1  (la sala de agentes)
+
+  0:00  Panel. Señala la carta y la galería de carruseles ya hechos.
+  0:10  Elige el cóctel (p. ej. Negroni). Cambia el objetivo a "entretener"
+        para que se vea que cambia la estructura. Pon 3 slides.
+  0:20  Pulsa GENERAR y cambia rápido a la pestaña de la sala de agentes.
+  0:25  Se ve al investigador leyendo la carta, al bartender sirviendo,
+        al ilustrador con el flash, al redactor, al montador y al profesor
+        con la nota en la pizarra.
+  1:05  Vuelve al panel: aparece el carrusel generado. Abre "Ver carrusel"
+        y pasa las fotos despacio.
+  1:20  Cierra con el pie de foto en español e inglés y los 3 hashtags.
+
+
+--- 3) DESPUÉS: COMPRIMIR PARA PODER ENVIARLO ---
+
+Un MP4 de 90 s grabado a 1080p pesa 60-120 MB. Para dejarlo en ~12 MB
+(se ve igual en un móvil o en el aula):
+
+  cd C:\Proyectos\Clandestino1920
+  ffmpeg -i "C:\Users\jorge\Videos\Capturas\grabacion.mp4" -vf "scale=1280:-2" -c:v libx264 -crf 26 -preset slow -an demo_comprimida.mp4
+
+Si quieres que además se oiga tu voz, quita  -an  (mantiene el audio).
+
+
+--- 4) CÓMO PASARLE EL ENLACE ---
+
+Opción rápida:  OneDrive -> subir el MP4 -> Compartir -> "Cualquier persona
+con el enlace". Copia ese enlace y se lo mandas.
+
+Opción limpia:  YouTube -> "Subir vídeo" -> visibilidad "No listado".
+No aparece en búsquedas, pero cualquiera con el enlace lo ve.

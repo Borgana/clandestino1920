@@ -444,11 +444,6 @@ AGENTS = [
          papel="Monta los slides, la tipografía y el ZIP.",
          p=dict(hat="cap", coat="#41304A", coat_dark="#281D30", trousers="#241C1A",
                 accent="#C6A05B", apron="#3A352E")),
-    dict(id="cineasta", nombre="EL CINEASTA", x=7.05, y=4.30, flip=False,
-         etiqueta=150,
-         papel="Monta el reel: fotos, tiempos, rótulos y música.",
-         p=dict(hat="cap", coat="#3D3A32", coat_dark="#24221C", trousers="#1E1C18",
-                accent="#8E2B2B")),
     dict(id="profesor", nombre="EL PROFESOR", x=14.30, y=2.30, flip=True,
          etiqueta=214,
          papel="Corrige el carrusel y escribe las notas en la pizarra.",
@@ -463,7 +458,6 @@ PROPS = {
     "redactor": lambda x, y: tool_typewriter(x - 0.32, y + 0.42),
     "ilustrador": lambda x, y: tool_camera(x + 0.95, y + 0.05),
     "montador": lambda x, y: tool_reels(x - 0.38, y + 0.38),
-    "cineasta": lambda x, y: tool_clapper(x - 0.5, y + 0.30),
     "profesor": lambda x, y: "",
 }
 
@@ -951,11 +945,10 @@ const AG = {{
   redactor:     {{nombre:'EL REDACTOR',     papel:'Escribe los textos de cada slide y el pie bilingüe.'}},
   ilustrador:   {{nombre:'EL ILUSTRADOR',   papel:'Fotografía el cóctel con la luz de tungsteno del local.'}},
   montador:     {{nombre:'EL MONTADOR',     papel:'Monta los slides, la tipografía, el ZIP y el pie de foto.'}},
-  cineasta:     {{nombre:'EL CINEASTA',     papel:'Monta el reel de Instagram con Remotion: fotos, tiempos y rótulos.'}},
   profesor:     {{nombre:'EL PROFESOR',     papel:'Revisa el carrusel en su despacho y escribe las notas.'}}
 }};
 const ETAPA = {{research:'investigador', writing:'redactor', bartender:'bartender',
-  images:'ilustrador', layout:'montador', export:'montador', video:'cineasta',
+  images:'ilustrador', layout:'montador', export:'montador',
   review:'profesor', done:null}};
 
 // el guion de la escena: cada agente tiene su tiempo para hablar
@@ -966,7 +959,6 @@ const GUION = [
   ['ilustrador',   'Flash. Tres fotos: el vaso, el hielo y la barra.', 'fotografiando'],
   ['redactor',     'Titular, dos frases y el pie en español y en inglés.', 'escribiendo el post'],
   ['montador',     'Texto encima, numeración, ZIP y pie de foto.', 'montando el carrusel'],
-  ['cineasta',     'Con las fotos y los textos monto el reel: 9:16, 30 fps, Remotion.', 'montando el vídeo'],
   ['profesor',     'Voz de marca 8,5 · Claridad 9 · Gancho 8 · Precio 9,5 · CTA 8.', 'corrigiendo'],
   ['profesor',     'Nota final: 8,6 sobre 10. Aprobado.', 'poniendo la nota'],
 ];
@@ -1100,8 +1092,8 @@ document.querySelector('[data-todo]').onclick = () => {{
 }};
 
 document.addEventListener('keydown', e => {{
-  const mapa = ['investigador','bartender','redactor','ilustrador','montador','cineasta','profesor'];
-  if (e.key >= '1' && e.key <= '7') {{
+  const mapa = ['investigador','bartender','redactor','ilustrador','montador','profesor'];
+  if (e.key >= '1' && e.key <= '6') {{
     const id = mapa[+e.key - 1];
     activar(id, AG[id].papel, 'trabajando');
   }}

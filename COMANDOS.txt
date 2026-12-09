@@ -26,7 +26,7 @@ http://127.0.0.1:5000/agentes
 
 
 
---- 1c) HACER EL REEL DE UN CARRUSEL (Remotion) ---
+--- 1c) [PARA EL FUTURO · NO ENTRA EN LA DEMO] REEL CON REMOTION ---
 
 cd C:\Proyectos\Clandestino1920
 hacer_reel.cmd carruseles\negroni_20261202-113737
@@ -36,7 +36,7 @@ Sale en:  videos\reel_negroni_20261202-113737.mp4   (1080x1920, 30 fps)
 · Tarda 2-3 minutos. No hace falta tocar nada más.
 · Si quieres ver la vista previa en el navegador:  cd video  y  npx remotion studio
 
---- 1d) VIDEO DE VERTIDO (copa → chorro → cóctel) ---
+--- 1d) [PARA EL FUTURO · NO ENTRA EN LA DEMO] VÍDEO DE VERTIDO ---
 
 cd C:\Proyectos\Clandestino1920
 hacer_vertido.cmd "Dry Martini"
@@ -48,7 +48,7 @@ hacer_vertido.cmd "Dry Martini"
 · Si ya existen los fotogramas en videos\escenas\<cóctel>\ no los vuelve a generar.
 
 
---- 1e) EL MISMO VÍDEO CON HYPERFRAMES ---
+--- 1e) [PARA EL FUTURO · NO ENTRA EN LA DEMO] VERTIDO CON HYPERFRAMES ---
 
 cd C:\Proyectos\Clandestino1920
 hacer_vertido_hf.cmd

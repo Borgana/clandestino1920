@@ -26,7 +26,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 from creative_agent import build_context_str, search_context
-from image_client import generate_image
+from image_client import generate_image, referencias_por_defecto
 from quality_agent import groq, LLM_MODEL
 
 ROOT = Path(__file__).parent
@@ -188,7 +188,8 @@ Fotos sencillas y cercanas: el cóctel, la barra, una mesa, una lámpara, los po
 PROHIBIDO en la foto: planos generales del local, muebles inventados, carteles, letras,
 teléfonos, menús, logos, gente mirando a cámara. Si algo no sale en las fotos de
 referencia, no existe. Nada de barcos, mares, mapas ni metáforas literales. Sin texto.
-Cada plano DISTINTO del anterior (no repitas el mismo encuadre).
+Cada plano DISTINTO del anterior —cambia de altura, distancia y ángulo— pero
+SIEMPRE el mismo cóctel: mismo vaso, mismo color de líquido y mismo garnish.
 PROHIBIDO además: {prohibido}.
 
 Devuelve SOLO este JSON:
@@ -671,14 +672,44 @@ def make_carousel(tema: str, objetivo: str = "vender", n_slides: int = 5,
     log(f"El bartender prepara el «{data['tema']}» y se lo pasa al ilustrador…",
         "bartender", total=total, dir=out_dir.name)
 
-    # 3. ILUSTRADOR: una foto por slide (todas antes de montar, así se ven aparecer)
+    # 3. ILUSTRADOR: primero una foto patrón del cóctel; el resto la copian
+    item = find_item(data["tema"])
+    hero = out_dir / "hero.jpg"
+    if not hero.exists():
+        hero_prompt = (
+            f"Hero product shot of the {data['tema']} cocktail on the bar counter. "
+            f"{item.get('descripcion', '')}. "
+            f"Made with: {', '.join(item.get('ingredientes') or []) or 'the classic recipe'}. "
+            "Served full in its classic glass, with its garnish, lit by the warm lamp above."
+        )
+        log("Fijando el cóctel con una foto patrón…", "images",
+            total=total, dir=out_dir.name)
+        try:
+            generate_image(hero_prompt, hero,
+                           detalle=IMAGEN_DETALLE.get(data.get("objetivo", "vender"), ""))
+        except Exception as e:  # noqa: BLE001
+            raise RuntimeError(mensaje_red(e, "la IA de imágenes (Google Gemini)")) from e
+
+    COHERENCIA = (
+        " The cocktail MUST be exactly the same as in the reference photo of the drink: "
+        "same glass shape, same liquid colour and density, same garnish, same fill level. "
+        "But DO NOT copy the framing: shoot it from a different camera height, distance and "
+        "angle than the reference (the reference is only about the drink itself). "
+        "Each slide is a different shot of that same glass."
+    )
+
+    # 4. una foto por slide (todas antes de montar, así se ven aparecer)
     for i, slide in enumerate(data["slides"], start=1):
         log(f"Generando la foto {i} de {total}…", "images",
             total=total, dir=out_dir.name)
         raw = tmp_dir / f"raw_{i:02d}.png"
         try:
-            generate_image(slide.get("prompt_imagen", data["tema"]), raw,
-                           detalle=IMAGEN_DETALLE.get(data.get("objetivo", "vender"), ""))
+            refs = referencias_por_defecto() + ([hero] if hero.exists() else [])
+            generate_image(
+                slide.get("prompt_imagen", data["tema"]), raw,
+                refs=refs,
+                detalle=IMAGEN_DETALLE.get(data.get("objetivo", "vender"), "")
+                        + (COHERENCIA if hero.exists() else ""))
         except Exception as e:  # noqa: BLE001
             raise RuntimeError(mensaje_red(e, "la IA de imágenes (Google Gemini)")) from e
         # copia limpia (sin rótulos): es la que usa el agente de vídeo
