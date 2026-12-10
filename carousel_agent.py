@@ -138,18 +138,18 @@ HASHTAGS_BASE = ["#clandestino1920", "#salamanca", "#callezamora66"]
 
 # Cada slide es un plano distinto: mismo cóctel, otro sitio, otra luz, otro ángulo.
 PLANOS = [
-    ("On the bar counter: hero close-up of the glass on the dark walnut, warm pendant lamp "
-     "directly above, brass rail and bottle shelf softly out of focus."),
+    ("On the bar counter: hero close-up of the drink in its glass on the dark walnut, warm "
+     "pendant lamp directly above, brass rail and bottle shelf softly out of focus."),
     ("HANDS AT WORK — the bartender's hands and rolled white sleeves are the subject: one hand "
-     "holding the bottle high, the other steadying the copper mug low in frame, mid-pour. "
-     "The mug must be small and off-centre, partly cut by the frame. "
-     "Do NOT frame the glass alone on the counter like a product shot."),
-    ("IN THE LOUNGE, far from the bar: the mug on a small round table, a lit candle beside it, "
+     "holding the bottle high, the other steadying the glass low in frame, mid-pour. "
+     "The glass must be small and off-centre, partly cut by the frame. "
+     "Do NOT frame the drink alone on the counter like a product shot."),
+    ("IN THE LOUNGE, far from the bar: the finished, filled drink on a small round table, a lit candle beside it, "
      "a velvet chair and a framed picture behind, candle-warm shadows. "
      "NO bar counter in this shot, no bottle shelf, no brass rail."),
-    ("MACRO, extremely close: only the ice, the mint or the garnish and the condensation, "
+    ("MACRO, extremely close: only the ice, the garnish and the condensation, "
      "filling the frame, almost abstract, very shallow focus, dark background."),
-    ("LOW ANGLE IN THE DARK: camera down near the counter surface looking slightly up, the mug "
+    ("LOW ANGLE IN THE DARK: camera down near the surface looking slightly up, the drink "
      "silhouetted against the backlit bottles and the red neon, lots of empty black space."),
     ("TRUE BIRD'S-EYE: the camera looks straight DOWN at the drink from above, the wooden surface "
      "fills the whole frame, no horizon, no wall, only the rim and the top of the drink."),
@@ -219,6 +219,10 @@ Devuelve SOLO este JSON:
       "texto": "máximo 18 palabras, una o dos frases; NO repitas el título",
       "prompt_imagen": "plano en español: qué se ve, ángulo, luz y detalle protagonista"}}
   ],
+  "ficha": {{"vaso": "el vaso real de la carta (copas: martini, flauta, highball, rocks, jarra de cobre…)",
+             "color": "color exacto del líquido",
+             "garnish": "lo que lleva encima o dentro",
+             "hielo": "tipo de hielo y cantidad"}},
   "caption_es": "pie de foto en español según la regla de arriba",
   "caption_en": "the same post in English, same tone",
   "hashtags": ["#clandestino1920", "#salamanca", "#callezamora66"]
@@ -674,6 +678,29 @@ Sé concreto y justo. Devuelve SOLO este JSON:
     return res
 
 
+def _ficha_tecnica(nombre: str, item: dict) -> dict:
+    """Vaso, color, garnish y hielo del cóctel. Se pide en una llamada aparte
+    porque dentro del JSON grande el modelo se la salta."""
+    ingredientes = ", ".join(item.get("ingredientes") or [])
+    pregunta = (
+        f"Cóctel: {nombre}. Ingredientes de la carta: {ingredientes}.\n"
+        'Devuelve SOLO este JSON: {"vaso": "el vaso con el que se sirve (copa de martini, '
+        'vaso alto, vaso bajo, jarra de cobre, copa de vino…) y de qué material", '
+        '"color": "color exacto del líquido, sin adornos", '
+        '"garnish": "lo que lleva encima o dentro, o \"nada\"", '
+        '"hielo": "tipo de hielo y cantidad, o \"sin hielo\""}'
+    )
+    try:
+        d = _llm_json(
+            "Eres el barman de un speakeasy de 1920. Contestas en español, breve, literal y sin inventar.",
+            pregunta, max_tokens=260,
+        )
+        if isinstance(d, dict) and d.get("vaso"):
+            return d
+    except Exception:
+        pass
+    return {}
+
 def _huella(ruta: Path) -> int:
     """Huella de 64 bits de una imagen: para saber si dos fotos son casi la misma."""
     from PIL import Image
@@ -750,7 +777,8 @@ def make_carousel(tema: str, objetivo: str = "vender", n_slides: int = 5,
             total=total, dir=out_dir.name)
         try:
             generate_image(hero_prompt, hero,
-                           detalle=IMAGEN_DETALLE.get(data.get("objetivo", "vender"), ""))
+                           detalle=IMAGEN_DETALLE.get(data.get("objetivo", "vender"), "")
+                    + " THE DRINK IS FIXED: " + str(data.get("ficha") or ""))
         except Exception as e:  # noqa: BLE001
             raise RuntimeError(mensaje_red(e, "la IA de imágenes (Google Gemini)")) from e
 
@@ -791,13 +819,34 @@ def make_carousel(tema: str, objetivo: str = "vender", n_slides: int = 5,
     if hero.exists():
         huellas[0] = _huella(hero)          # la foto patrón cuenta como "ya vista"
 
+    ficha = data.get("ficha") or {}
+    if not ficha.get("vaso"):
+        log("Fijando vaso, color y garnish del cóctel…", "writing")
+        ficha = _ficha_tecnica(tema, find_item(tema)) or ficha
+        if ficha:
+            data["ficha"] = ficha
+    FICHA = (
+        "THE DRINK IS FIXED AND MUST NOT CHANGE between photos — "
+        f"glass: {ficha.get('vaso', 'the glass of the reference photo')}; "
+        f"colour: {ficha.get('color', 'as in the reference')}; "
+        f"garnish: {ficha.get('garnish', 'as in the reference')}; "
+        f"ice: {ficha.get('hielo', 'as in the reference')}. "
+        "Every slide shows this exact drink, MADE AND SERVED, in this exact glass, "
+        "filled to the level of the reference photo: never an empty glass. "
+        "Only the camera, the background and the light change."
+    )
+
     def generar_foto(i: int, slide: dict, raw: Path) -> None:
-        refs = referencias_por_defecto() + ([hero] if hero.exists() else [])
+        # solo la foto patrón como referencia: las fotos del local hacían que
+        # el modelo cambiara el vaso por el de la primera foto que veía
+        refs = [hero] if hero.exists() else referencias_por_defecto()
         plano = PLANOS[(i - 1) % len(PLANOS)]
         detalle_slide = slide.get("prompt_imagen", "")
         base = (f"SCENE (this decides the location and the camera): {plano} "
-                f"Details of this slide: {detalle_slide}")
+                f"Details of this slide: {detalle_slide} (the vessel is ALWAYS the one "
+                f"in the drink spec, never a copper mug unless the spec says so)")
         extra = (IMAGEN_DETALLE.get(data.get("objetivo", "vender"), "")
+                 + FICHA
                  + (COHERENCIA if hero.exists() else ""))
         generate_image(base, raw, refs=refs, detalle=extra)
 
@@ -810,8 +859,9 @@ def make_carousel(tema: str, objetivo: str = "vender", n_slides: int = 5,
             if min(distancias) >= 14 or intento == 1:
                 break
             log(f"La foto {i} se parece a otra; la repito con otro encuadre…", "images")
-            variar = (" SHOOT THIS COMPLETELY DIFFERENTLY from every other picture of this drink: "
-                      "change camera height, distance, background and the direction of the light.")
+            variar = (" SHOOT THIS FROM A COMPLETELY DIFFERENT ANGLE than the other pictures: "
+                      "change camera height, distance, background and the direction of the light. "
+                      "The drink, the glass and the garnish stay EXACTLY the same.")
             generate_image(base + variar, raw, refs=refs, detalle=extra + variar)
 
         with candado:
