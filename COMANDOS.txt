@@ -103,3 +103,21 @@ En la presentación:  -> siguiente   <- anterior
 - Si `git push` falla por la red, espera unos segundos y repítelo.
 - Si añades carruseles nuevos, ejecuta antes `sync_web.py` para que
   aparezcan en la galería.
+
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+COMPARTIR LA DEMO PARA QUE OTRA PERSONA GENERE CARRUSELES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+cd C:\Proyectos\Clandestino1920
+.\.venv\Scripts\python.exe compartir.py
+
+Te da un enlace https://algo.trycloudflare.com. Se lo pasas a tu profesora:
+desde su ordenador abre el panel, elige cóctel, objetivo y nº de fotos, y
+genera de verdad. El trabajo lo hace tu portátil (deja la ventana abierta y
+el portátil encendido y enchufado).
+
+  · El enlace cambia cada vez que lo arranques.
+  · Cualquiera con ese enlace puede usarlo mientras esté abierto.
+  · Para parar: Ctrl+C en esa ventana.
+
