@@ -203,8 +203,6 @@ const GUION = [
   ['ilustrador',   'Flash. Tres fotos: el vaso, el hielo y la barra.', 'fotografiando'],
   ['redactor',     'Titular, dos frases y el pie en español y en inglés.', 'escribiendo el post'],
   ['montador',     'Texto encima, numeración, ZIP y pie de foto.', 'montando el carrusel'],
-  ['profesor',     'Voz de marca 8,5 · Claridad 9 · Gancho 8 · Precio 9,5 · CTA 8.', 'corrigiendo'],
-  ['profesor',     'Nota final: 8,6 sobre 10. Aprobado.', 'poniendo la nota'],
 ];
 const MS_TURNO_MIN = 7000;   // mínimo por agente
 let MS_TURNO = 7000;         // se ajusta según cuántas fotos se han pedido
@@ -272,28 +270,48 @@ function arrancarGuion(slides) {
   esperando = false;
   $('h-estado').textContent = 'trabajando';
   (function paso() {
-    if (iGuion >= GUION.length) { cerrarGuion(); return; }
+    if (iGuion >= GUION.length) { turnoProfesor(); return; }
     const [id, txt, est] = GUION[iGuion++];
     activar(id, txt, est, est);
-    tGuion = setTimeout(paso, MS_TURNO);
+    // si el carrusel aún cuece y quedan pocos turnos, estos se alargan
+    const restantes = GUION.length - iGuion;
+    let ms = MS_TURNO;
+    if (estadoJob === 'running' && restantes <= 2) ms = Math.round(MS_TURNO * 1.8);
+    tGuion = setTimeout(paso, ms);
   })();
 }
 
-function cerrarGuion() {
-  // si el carrusel real todavía no está, el profesor se queda esperando en la pizarra
-  if (estadoJob !== 'ok') {
-    esperando = true;
-    activar('profesor', 'El profesor espera el carrusel para poner la nota…', 'esperando');
-    tGuion = setTimeout(cerrarGuion, 2500);
+let esperaProfesor = 0;
+
+/* el profesor se pone a evaluar y no suelta el turno hasta que hay carrusel */
+function turnoProfesor() {
+  esperaProfesor = 0;
+  activar('profesor', 'Evaluando el carrusel: voz de marca, claridad, gancho, precio y llamada a la acción…', 'evaluando');
+  $('h-estado').textContent = 'evaluando';
+  tGuion = setTimeout(comprobarEvaluacion, 1800);
+}
+
+function comprobarEvaluacion() {
+  esperaProfesor += 1.8;
+  // con carrusel listo, o si es una simulación sin encargo real, se pone la nota
+  const listo = estadoJob === 'ok';
+  const simulacion = estadoJob !== 'running' && esperaProfesor >= 7;
+  if (listo || simulacion) {
+    mostrarNota();
     return;
   }
-  esperando = false;
+  tGuion = setTimeout(comprobarEvaluacion, 1800);
+}
+
+function mostrarNota() {
   enGuion = false;
-  activar('profesor', 'Nota final: 8,6 sobre 10. Carrusel entregado.', 'poniendo la nota');
+  esperando = false;
+  activar('profesor', 'Nota final: 8,6 sobre 10. Voz de marca 8,5 · Claridad 9 · Gancho 8 · Precio 9,5 · CTA 8.', 'poniendo la nota');
   $('h-estado').textContent = 'encargo entregado';
   $('t-estado').textContent = 'COMPLETADO';
-  encargos++; $('t-encargos').textContent = encargos;
-  setTimeout(() => activar(null), 5200);
+  encargos++;
+  $('t-encargos').textContent = encargos;
+  setTimeout(() => activar(null), 6000);
 }
 
 /* ── escucha al panel: arranca el guion cuando hay encargo nuevo ── */
