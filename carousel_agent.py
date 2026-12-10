@@ -140,17 +140,19 @@ HASHTAGS_BASE = ["#clandestino1920", "#salamanca", "#callezamora66"]
 PLANOS = [
     ("On the bar counter: hero close-up of the glass on the dark walnut, warm pendant lamp "
      "directly above, brass rail and bottle shelf softly out of focus."),
-    ("Only the bartender's hands and forearms (rolled white shirt sleeve): mid-preparation, "
-     "pouring from the bottle or stirring with a bar spoon, the glass in frame, slight motion."),
-    ("On a SMALL ROUND TABLE in the lounge, NOT at the bar counter: the glass in the foreground, "
-     "a lit candle and a velvet chair behind, deeper shadows, quieter candle-like light."),
-    ("Macro detail, very close: the ice cubes, the garnish and the condensation on the glass, "
-     "water droplets, extremely shallow depth of field, dark background."),
-    ("Wider and darker, from a low angle: the glass alone with the backlit bottle shelf and the "
-     "faint red neon far behind, lots of empty space around it, moody and cinematic."),
-    ("TRUE BIRD'S-EYE: the camera looks straight DOWN at the glass from above, the wooden "
-     "surface fills the whole frame, only the rim and the drink seen from the top, no horizon, "
-     "no background wall."),
+    ("HANDS AT WORK — the bartender's hands and rolled white sleeves are the subject: one hand "
+     "holding the bottle high, the other steadying the copper mug low in frame, mid-pour. "
+     "The mug must be small and off-centre, partly cut by the frame. "
+     "Do NOT frame the glass alone on the counter like a product shot."),
+    ("IN THE LOUNGE, far from the bar: the mug on a small round table, a lit candle beside it, "
+     "a velvet chair and a framed picture behind, candle-warm shadows. "
+     "NO bar counter in this shot, no bottle shelf, no brass rail."),
+    ("MACRO, extremely close: only the ice, the mint or the garnish and the condensation, "
+     "filling the frame, almost abstract, very shallow focus, dark background."),
+    ("LOW ANGLE IN THE DARK: camera down near the counter surface looking slightly up, the mug "
+     "silhouetted against the backlit bottles and the red neon, lots of empty black space."),
+    ("TRUE BIRD'S-EYE: the camera looks straight DOWN at the drink from above, the wooden surface "
+     "fills the whole frame, no horizon, no wall, only the rim and the top of the drink."),
 ]
 
 # Cómo debe ser la foto según el objetivo (se añade al prompt de cada slide)
@@ -672,6 +674,23 @@ Sé concreto y justo. Devuelve SOLO este JSON:
     return res
 
 
+def _huella(ruta: Path) -> int:
+    """Huella de 64 bits de una imagen: para saber si dos fotos son casi la misma."""
+    from PIL import Image
+    im = Image.open(ruta).convert("L").resize((8, 8), Image.LANCZOS)
+    px = list(im.getdata())
+    media = sum(px) / len(px)
+    bits = 0
+    for i, v in enumerate(px):
+        if v > media:
+            bits |= 1 << i
+    return bits
+
+
+def _parecido(a: int, b: int) -> int:
+    """Cuántos bits cambian entre dos huellas (0 = idénticas, 64 = nada que ver)."""
+    return bin(a ^ b).count("1")
+
 def _slug(texto: str) -> str:
     """'Café solo' → 'cafe_solo' (sin acentos: las URLs y rutas se rompen con tildes)."""
     import unicodedata
@@ -736,11 +755,10 @@ def make_carousel(tema: str, objetivo: str = "vender", n_slides: int = 5,
             raise RuntimeError(mensaje_red(e, "la IA de imágenes (Google Gemini)")) from e
 
     COHERENCIA = (
-        " The cocktail MUST be exactly the same as in the reference photo of the drink: "
-        "same glass shape, same liquid colour and density, same garnish, same fill level. "
-        "But DO NOT copy the framing: shoot it from a different camera height, distance and "
-        "angle than the reference (the reference is only about the drink itself). "
-        "Each slide is a different shot of that same glass."
+        " THE REFERENCE PHOTO IS ONLY TO KNOW HOW THE DRINK LOOKS. Copy only the vessel, the "
+        "liquid colour and the garnish. Do NOT copy its background, its framing, its distance, "
+        "its light direction or anything else: this shot happens somewhere else and is composed "
+        "differently. Two photos of the same drink must never look like the same picture."
     )
 
     # 4. una foto por slide, en paralelo (2 a la vez: más rápido y sin agotar la cuota)
@@ -767,16 +785,37 @@ def make_carousel(tema: str, objetivo: str = "vender", n_slides: int = 5,
             pass
         return i
 
+    import threading
+    huellas: dict[int, int] = {}
+    candado = threading.Lock()
+    if hero.exists():
+        huellas[0] = _huella(hero)          # la foto patrón cuenta como "ya vista"
+
     def generar_foto(i: int, slide: dict, raw: Path) -> None:
         refs = referencias_por_defecto() + ([hero] if hero.exists() else [])
         plano = PLANOS[(i - 1) % len(PLANOS)]
         detalle_slide = slide.get("prompt_imagen", "")
-        generate_image(
-            f"SCENE (this decides the location and the camera): {plano} "
-            f"Details of this slide: {detalle_slide}", raw,
-            refs=refs,
-            detalle=IMAGEN_DETALLE.get(data.get("objetivo", "vender"), "")
-                    + (COHERENCIA if hero.exists() else ""))
+        base = (f"SCENE (this decides the location and the camera): {plano} "
+                f"Details of this slide: {detalle_slide}")
+        extra = (IMAGEN_DETALLE.get(data.get("objetivo", "vender"), "")
+                 + (COHERENCIA if hero.exists() else ""))
+        generate_image(base, raw, refs=refs, detalle=extra)
+
+        # si la foto se parece demasiado a otra (o a la patrón), se repite con otro encuadre
+        for intento in range(2):
+            h = _huella(raw)
+            with candado:
+                otras = [v for k, v in huellas.items() if k != i]
+            distancias = [_parecido(h, o) for o in otras] or [64]
+            if min(distancias) >= 14 or intento == 1:
+                break
+            log(f"La foto {i} se parece a otra; la repito con otro encuadre…", "images")
+            variar = (" SHOOT THIS COMPLETELY DIFFERENTLY from every other picture of this drink: "
+                      "change camera height, distance, background and the direction of the light.")
+            generate_image(base + variar, raw, refs=refs, detalle=extra + variar)
+
+        with candado:
+            huellas[i] = _huella(raw)
 
     with ThreadPoolExecutor(max_workers=2) as pool:
         futuros = [pool.submit(una_foto, i, sl)
