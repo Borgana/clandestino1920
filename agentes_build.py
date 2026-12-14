@@ -1029,10 +1029,14 @@ function arrancarGuion(slides) {{
     if (iGuion >= GUION.length) {{ turnoProfesor(); return; }}
     const [id, txt, est] = GUION[iGuion++];
     activar(id, txt, est, est);
-    // si el carrusel aún cuece y quedan pocos turnos, estos se alargan
+    // el guion se ajusta al carrusel en los dos sentidos
     const restantes = GUION.length - iGuion;
     let ms = MS_TURNO;
-    if (estadoJob === 'running' && restantes <= 2) ms = Math.round(MS_TURNO * 1.8);
+    if (estadoJob === 'ok') {{
+      ms = Math.min(ms, 2400);                       // ya está listo: que no se eternice
+    }} else if (estadoJob === 'running' && restantes <= 2) {{
+      ms = Math.round(MS_TURNO * 1.8);               // aún cuece: alargar los últimos
+    }}
     tGuion = setTimeout(paso, ms);
   }})();
 }}
@@ -1044,7 +1048,7 @@ function turnoProfesor() {{
   esperaProfesor = 0;
   activar('profesor', 'Evaluando el carrusel: voz de marca, claridad, gancho, precio y llamada a la acción…', 'evaluando');
   $('h-estado').textContent = 'evaluando';
-  tGuion = setTimeout(comprobarEvaluacion, 1800);
+  tGuion = setTimeout(comprobarEvaluacion, estadoJob === 'ok' ? 400 : 1800);
 }}
 
 function comprobarEvaluacion() {{
@@ -1121,6 +1125,8 @@ document.addEventListener('keydown', e => {{
 
 sondeo();
 setInterval(sondeo, 1200);
+// solo para probar el ritmo: ?rapido finge que el carrusel ya está listo a los 12 s
+if (location.search.includes('rapido')) {{ setTimeout(function(){{ estadoJob = 'ok'; }}, 12000); }}
 if (location.search.includes('sim')) setTimeout(arrancarGuion, 600);
 if (location.search.includes('camina')) document.querySelector('.agente[data-id="bartender"]').classList.add('camina');
 
