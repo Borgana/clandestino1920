@@ -109,15 +109,18 @@ En la presentación:  -> siguiente   <- anterior
 COMPARTIR LA DEMO PARA QUE OTRA PERSONA GENERE CARRUSELES
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-cd C:\Proyectos\Clandestino1920
-.\.venv\Scripts\python.exe compartir.py
+FORMA FÁCIL (la de mañana):
+  Doble clic en el escritorio:  «Compartir demo Clandestino»
+  Sale una ventana con:  ENLACE PARA COMPARTIR: https://algo.trycloudflare.com
+  Ese enlace se lo pasas a tu profesora. No cierres la ventana.
 
-Te da un enlace https://algo.trycloudflare.com. Se lo pasas a tu profesora:
-desde su ordenador abre el panel, elige cóctel, objetivo y nº de fotos, y
-genera de verdad. El trabajo lo hace tu portátil (deja la ventana abierta y
-el portátil encendido y enchufado).
+A MANO (si el acceso directo falla):
+  cd C:\Proyectos\Clandestino1920
+  .\.venv\Scripts\python.exe compartir.py
 
-  · El enlace cambia cada vez que lo arranques.
-  · Cualquiera con ese enlace puede usarlo mientras esté abierto.
+  · El enlace cambia cada vez que lo arrancas: usa el del día.
+  · Tu portátil tiene que quedar encendido, enchufado y con la ventana abierta.
+  · Si se cierra la ventana o el portátil, el enlace deja de funcionar.
   · Para parar: Ctrl+C en esa ventana.
+  · Prueba antes el enlace desde el móvil con datos, no con wifi.
 

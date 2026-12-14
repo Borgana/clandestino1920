@@ -952,14 +952,27 @@ const ETAPA = {{research:'investigador', writing:'redactor', bartender:'bartende
   review:'profesor', done:null}};
 
 // el guion de la escena: cada agente tiene su tiempo para hablar
-const GUION = [
-  ['investigador', 'Leyendo la carta… «Old Fashioned, 9,50 €». Aquí hay historia.', 'leyendo la carta'],
-  ['bartender',    'Bourbon, azúcar, angostura y naranja. Lo dejo en tu mesa.', 'preparando el cóctel'],
-  ['bartender',    'Aquí tienes el cóctel, listo para la foto.', 'sirviendo en la mesa'],
-  ['ilustrador',   'Flash. Tres fotos: el vaso, el hielo y la barra.', 'fotografiando'],
-  ['redactor',     'Titular, dos frases y el pie en español y en inglés.', 'escribiendo el post'],
-  ['montador',     'Texto encima, numeración, ZIP y pie de foto.', 'montando el carrusel'],
-];
+let temaActual = null, slidesJob = null;
+const CARTAS = {{}};
+fetch('/api/carta').then(r => r.json()).then(lista => {{
+  (lista || []).forEach(it => {{ if (it && it.nombre) CARTAS[it.nombre] = it; }});
+}}).catch(() => {{}});
+
+function guion() {{
+  const t = temaActual || 'la carta';
+  const it = CARTAS[t] || {{}};
+  const ing = (it.ingredientes || []).slice(0, 3).join(', ');
+  const precio = it.precio ? ', ' + String(it.precio).replace('.', ',') + ' €' : '';
+  const fotos = slidesJob || 'unas';
+  return [
+    ['investigador', 'Leyendo la carta… «' + t + precio + '». Aquí hay historia.', 'leyendo la carta'],
+    ['bartender',    (ing ? ing + '. ' : '') + 'Lo preparo y lo dejo en tu mesa.', 'preparando el cóctel'],
+    ['bartender',    'Aquí tienes el «' + t + '», listo para la foto.', 'sirviendo en la mesa'],
+    ['ilustrador',   'Flash. ' + fotos + ' fotos del «' + t + '»: barra, manos y mesa.', 'fotografiando'],
+    ['redactor',     'Titular, dos frases y el pie en español y en inglés.', 'escribiendo el post'],
+    ['montador',     'Texto encima, numeración, ZIP y pie de foto.', 'montando el carrusel'],
+  ];
+}}
 const MS_TURNO_MIN = 7000;   // mínimo por agente
 let MS_TURNO = 7000;         // se ajusta según cuántas fotos se han pedido
 let estadoJob = 'idle', esperando = false;
@@ -1020,17 +1033,18 @@ function activar(id, mensaje, estado, paso) {{
 function arrancarGuion(slides) {{
   clearTimeout(tGuion);
   const estimado = (Number(slides) || 4) * 9500 + 18000;   // lo que suele tardar de verdad
-  MS_TURNO = Math.min(16000, Math.max(MS_TURNO_MIN, Math.round(estimado / GUION.length)));
+  MS_TURNO = Math.min(16000, Math.max(MS_TURNO_MIN, Math.round(estimado / guion().length)));
   enGuion = true;
   iGuion = 0;
   esperando = false;
   $('h-estado').textContent = 'trabajando';
   (function paso() {{
-    if (iGuion >= GUION.length) {{ turnoProfesor(); return; }}
-    const [id, txt, est] = GUION[iGuion++];
+    const G = guion();
+    if (iGuion >= G.length) {{ turnoProfesor(); return; }}
+    const [id, txt, est] = G[iGuion++];
     activar(id, txt, est, est);
     // el guion se ajusta al carrusel en los dos sentidos
-    const restantes = GUION.length - iGuion;
+    const restantes = G.length - iGuion;
     let ms = MS_TURNO;
     if (estadoJob === 'ok') {{
       ms = Math.min(ms, 2400);                       // ya está listo: que no se eternice
@@ -1080,7 +1094,8 @@ async function sondeo() {{
     const r = await fetch('/api/ultimo', {{cache:'no-store'}});
     const d = await r.json();
     estadoJob = d.status || 'idle';
-    if (d.job && d.tema) $('h-tema').textContent = d.tema;
+    if (d.job && d.tema) {{ $('h-tema').textContent = d.tema; temaActual = d.tema; }}
+    if (d.job && d.slides) slidesJob = d.slides;
 
     if (d.job && d.job !== ultimoJob && d.status === 'running') {{
       ultimoJob = d.job;
