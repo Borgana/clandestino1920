@@ -254,4 +254,6 @@ if __name__ == "__main__":
     if not a.no_browser:
         threading.Timer(1.2, lambda: webbrowser.open(url)).start()
     print(f"\n🍸 Panel Clandestino 1920 → {url}   (Ctrl+C para parar)\n")
-    app.run(host="127.0.0.1", port=a.port, debug=False, threaded=True)
+    # 0.0.0.0 = también accesible desde otros equipos de la misma red
+    # (útil en un aula: http://tu-ip:5000 desde el portátil de al lado)
+    app.run(host="0.0.0.0", port=a.port, debug=False, threaded=True)

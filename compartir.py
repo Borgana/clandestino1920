@@ -27,6 +27,22 @@ CF = ROOT / "tools" / "cloudflared.exe"
 PUERTO = 5000
 
 
+def ip_local() -> str:
+    """IP de este equipo en la red local (para el plan B del aula)."""
+    import socket
+    try:
+        salida = subprocess.run(["ipconfig"], capture_output=True, text=True,
+                                encoding="utf-8", errors="replace", timeout=8).stdout
+    except Exception:
+        return ""
+    candidatas = []
+    for linea in salida.splitlines():
+        if "IPv4" in linea:
+            trozo = linea.split(":")[-1].strip()
+            if trozo and not trozo.startswith("169.254") and not trozo.startswith("127."):
+                candidatas.append(trozo)
+    return candidatas[0] if candidatas else ""
+
 def panel_vivo() -> bool:
     try:
         with urllib.request.urlopen(f"http://127.0.0.1:{PUERTO}/", timeout=3) as r:
@@ -59,8 +75,11 @@ def main() -> int:
             return 1
 
     print("Abriendo el túnel…")
+    # http2 por TCP en vez de QUIC por UDP: las wifis de los centros bloquean
+    # el UDP y el túnel se queda "conectado" pero sin pasar tráfico
     tunnel = subprocess.Popen(
-        [str(CF), "tunnel", "--url", f"http://127.0.0.1:{PUERTO}", "--no-autoupdate"],
+        [str(CF), "tunnel", "--url", f"http://127.0.0.1:{PUERTO}", "--no-autoupdate",
+         "--protocol", "http2", "--edge-ip-version", "4"],
         cwd=str(ROOT),
         stdout=subprocess.PIPE,
         stderr=subprocess.STDOUT,
@@ -83,11 +102,19 @@ def main() -> int:
                     print("\n" + "=" * 62)
                     print(f"  ENLACE PARA COMPARTIR:  {url}")
                     print("  (paneles: /  ·  agentes: /agentes  ·  carta: /agentes.html)")
-                    print("=" * 62 + "\n")
+                    print("=" * 62)
+                    ip = ip_local()
+                    if ip:
+                        print(f"  PLAN B (misma wifi, sin túnel):  http://{ip}:{PUERTO}/")
+                    print()
             ultimas.append(linea.rstrip())
             del ultimas[:-40]
-            if "ERR" in linea:
-                print(linea.rstrip())
+            if "429" in linea or "Tunnelstore" in linea:
+                print("Cloudflare no deja crear el túnel ahora mismo (límite temporal).")
+                ip = ip_local()
+                if ip:
+                    print(f"Usa el plan B: que abran http://{ip}:{PUERTO}/ en la misma wifi.")
+                print("O espera unos minutos y vuelve a ejecutar esto.")
 
     threading.Thread(target=leer, daemon=True).start()
 

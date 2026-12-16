@@ -11,6 +11,11 @@ cd C:\Proyectos\Clandestino1920
 Se abre solo en:  http://127.0.0.1:5000
 Para pararlo:     Ctrl+C
 
+Para compartir:
+cd C:\Proyectos\Clandestino1920
+.\.venv\Scripts\python.exe compartir.py
+
+
 
 --- 1b) LA SALA DE AGENTES (para proyectar) ---
 
