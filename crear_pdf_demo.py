@@ -200,15 +200,6 @@ def main() -> int:
         story += [Paragraph(linea, ParagraphStyle("bul", parent=e["cuerpo"], leftIndent=12,
                                                  spaceAfter=8))]
 
-    story += [Spacer(1, 14),
-              Paragraph("Qué se puede ver en la web", e["h2"]),
-              Paragraph(
-                  "La presentación del proyecto, la galería con todos los carruseles generados "
-                  "hasta hoy y la sala de los agentes están publicadas en "
-                  "<b>clandestino1920.vercel.app</b>. La generación en vivo corre en el "
-                  "ordenador del autor, porque necesita los modelos de IA y las claves de acceso.",
-                  e["cuerpo"])]
-
     doc = SimpleDocTemplate(
         str(SALIDA), pagesize=A4,
         leftMargin=2 * cm, rightMargin=2 * cm, topMargin=2.4 * cm, bottomMargin=2 * cm,
